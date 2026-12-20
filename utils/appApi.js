@@ -1,64 +1,37 @@
-import crypto from 'node:crypto'
-import Config from '#components/Config.js'
-import { signUrl } from './appSigner.js'
+import { signerBase } from './appSigner.js'
 
-const CHECKSUM_SECRET = 'affa62e3b7376a0cbd20ea2f6c07072f'
-
-export function appCreds () {
-  const d = Config.get('config', 'dashen', {}) || {}
-  return {
-    uid: String(d.glUid || ''),
-    token: String(d.glToken || ''),
-    deviceId: String(d.glDeviceId || ''),
-    version: String(d.glVersion || '4.28.0'),
-    clientType: String(d.glClientType || '50')
+export async function signerSession () {
+  const base = signerBase()
+  if (!base) return null
+  try {
+    const res = await fetch(`${base}/session`, { signal: AbortSignal.timeout(6000) })
+    if (!res.ok) return null
+    return await res.json()
+  } catch {
+    return null
   }
 }
 
-export function hasAppCreds () {
-  const c = appCreds()
-  return !!(c.uid && c.token && c.deviceId)
-}
-
-/** 大神 App 协议 POST：GL 头 + URL 签名（走手机端签名服务） */
+/** 大神 App 协议 POST：由签名服务持有会话并代发请求（824 时自动重新登录） */
 export async function appPost (url, bodyObj, opts = {}) {
-  const c = appCreds()
-  if (!c.uid || !c.token) throw new Error('缺少大神登录凭据，请先发 #网易登录 扫码登录。')
-  if (!c.deviceId) throw new Error('缺少设备 ID（dashen.glDeviceId），请在锅巴面板配置。')
-  const curtime = Date.now()
-  const nonce = `${curtime}_${BigInt.asIntN(64, crypto.randomBytes(8).readBigUInt64BE())}`
-  const source = c.uid
-  const checksum = crypto.createHash('sha1')
-    .update(CHECKSUM_SECRET + c.clientType + curtime + c.deviceId + nonce + source + c.token + c.uid + c.version)
-    .digest('hex')
-  const body = JSON.stringify(bodyObj)
-  const signedUrl = await signUrl(url, body, {
-    'GL-ClientType': c.clientType,
-    'GL-DeviceId': c.deviceId,
-    'GL-Nonce': nonce,
-    'GL-Token': c.token,
-    'GL-Uid': c.uid
-  })
-  const headers = {
-    'gl-clienttype': c.clientType,
-    'gl-curtime': String(curtime),
-    'gl-deviceid': c.deviceId,
-    'gl-version': c.version,
-    'gl-nonce': nonce,
-    'gl-channel': 'lite_mi',
-    'gl-uid': c.uid,
-    'gl-token': c.token,
-    'gl-source': source,
-    'gl-checksum': checksum,
-    'gl-requesttime': String(curtime + 115),
-    'content-type': 'application/json; charset=utf-8',
-    'user-agent': 'okhttp/4.9.1',
-    'httpdns': 'false'
+  const base = signerBase()
+  if (!base) throw new Error('未配置签名服务地址')
+  let res
+  try {
+    res = await fetch(`${base}/app`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ url, body: JSON.stringify(bodyObj), squareId: opts.squareId || '' }),
+      signal: AbortSignal.timeout(25000)
+    })
+  } catch (err) {
+    throw new Error(`签名服务不可用（${base}）：${err?.message || err}`)
   }
-  if (opts.squareId) headers['gl-activesquareid'] = opts.squareId
-  const res = await fetch(signedUrl, { method: 'POST', headers, body })
   const text = await res.text()
-  try { return JSON.parse(text) } catch { throw new Error(`接口返回异常（HTTP ${res.status}）：${text.slice(0, 160)}`) }
+  let json
+  try { json = JSON.parse(text) } catch { throw new Error(`签名服务返回异常：${text.slice(0, 120)}`) }
+  if (!json.ok) throw new Error(`签名服务代理失败：${json.error || text.slice(0, 120)}`)
+  return json.data
 }
 
-export default { appCreds, hasAppCreds, appPost }
+export default { appPost, signerSession }

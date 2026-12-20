@@ -1,13 +1,34 @@
 # NetEase-Plugin
 
-TRSS-Yunzai 网易游戏插件。通过网易大神查询游戏战绩、赛季数据、周报数据、好友数据。
+<div align="center">
+
+TRSS-Yunzai 网易游戏插件：通过网易大神查询游戏战绩、赛季数据、周报数据、好友数据，支持网页扫码登录。
+
+**作者：huli**
+
+</div>
 
 ## 安装
 
-放到 TRSS-Yunzai 的 `plugins/NetEase-Plugin/`：
+🔧 Yunzai 根目录执行命令安装
+
+推荐使用 git 进行安装，以方便后续使用 `#网易更新` 升级：
 
 ```bash
-cd plugins/NetEase-Plugin && npm install
+git clone --depth=1 https://github.com/huliaiya/NetEase-Plugin.git ./plugins/NetEase-Plugin
+```
+
+> [!NOTE]
+> 如果你的网络环境较差，无法连接到 Github，可以使用代理加速下载服务：
+
+```bash
+git clone --depth=1 https://ghproxy.521002.xyz/https://github.com/huliaiya/NetEase-Plugin.git ./plugins/NetEase-Plugin
+```
+
+🔧 安装依赖
+
+```bash
+cd ./plugins/NetEase-Plugin && pnpm install
 ```
 
 重启机器人。发 `#网易帮助` 看指令。
@@ -23,7 +44,8 @@ cd plugins/NetEase-Plugin && npm install
 | `#网易战绩` / `#网易赛季` | 赛季战绩 |
 | `#网易周报` | 周报数据 |
 | `#网易好友` | 好友数据 |
-| `#网易设置 token <值>` | 配置大神 token（主人） |
+| `#网易设置 <字段> <值>` | 配置凭据（主人，一般扫码自动完成） |
+| `#网易更新` / `#网易更新日志` | 插件更新（主人） |
 | `#网易帮助` | 帮助 |
 
 ## 从 App 存储提取 token（root 手机，推荐）

@@ -6,8 +6,9 @@ import { NetEaseStats } from './apps/stats.js'
 import { NetEaseHelp } from './apps/help.js'
 import { NetEaseLogin } from './apps/login.js'
 import { NetEaseSky } from './apps/sky.js'
+import { NetEaseCheckin } from './apps/checkin.js'
 
-const apps = [NetEaseBind, NetEaseStats, NetEaseHelp, NetEaseLogin, NetEaseSky]
+const apps = [NetEaseBind, NetEaseStats, NetEaseHelp, NetEaseLogin, NetEaseSky, NetEaseCheckin]
 
 // 更新模块依赖框架的 other/update.js，单独加载，失败不影响其它功能
 try {

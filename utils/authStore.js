@@ -72,6 +72,23 @@ export function getCreds (qq) {
   return all()[String(qq)]?.creds || null
 }
 
+/** 待补推的通知（异步登录成功后官方机器人被动回复窗口可能已过，等用户下次发消息时补推） */
+export function setPendingNotice (qq, text) {
+  const data = all()
+  const key = String(qq)
+  if (!data[key]) data[key] = { list: [], current: 0 }
+  data[key].pendingNotice = text
+  save(data)
+}
+
+export function takePendingNotice (qq) {
+  const data = all()
+  const key = String(qq)
+  const text = data[key]?.pendingNotice
+  if (text) { delete data[key].pendingNotice; save(data) }
+  return text || null
+}
+
 /** 按游戏 appKey / 名称找绑定角色，找不到回落当前角色 */
 export function findByGame (qq, appKey) {
   const entry = all()[String(qq)]
@@ -93,4 +110,4 @@ export function removeBinding (qq, index) {
   return true
 }
 
-export default { listBindings, getBinding, findByGame, currentIndex, addBinding, switchBinding, setCreds, getCreds, removeBinding }
+export default { listBindings, getBinding, findByGame, currentIndex, addBinding, switchBinding, setCreds, getCreds, setPendingNotice, takePendingNotice, removeBinding }

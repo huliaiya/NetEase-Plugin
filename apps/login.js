@@ -159,8 +159,12 @@ export class NetEaseLogin extends plugin {
       }
 
       const roleLines = (cred.roles || []).map(r => `· ${r.game} ${r.nick || r.roleId}`).join('\n')
+      const successMsg = `扫码登录成功！已自动绑定 ${bound} 个游戏角色：\n${roleLines || '（没拉到角色，可手动 #绑定网易 <角色ID>）'}\n直接发 #蛋仔战绩 查询。`
       globalThis.logger?.info?.(`[网易登录] qq=${qq} 登录成功，绑定 ${bound} 个角色`)
-      await notify(qq, e, `扫码登录成功！已自动绑定 ${bound} 个游戏角色：\n${roleLines || '（没拉到角色，可手动 #绑定网易 <角色ID>）'}\n直接发 #蛋仔战绩 查询。`)
+      // 先存待补推：官方机器人异步回复常超时，发不出时下次发指令再补推
+      authStore.setPendingNotice(qq, successMsg)
+      await notify(qq, e, successMsg)
+      // pending 保留到用户下次发消息时补推，避免官方机器人静默失败误判为成功
       return true
     } catch (err) {
       if (err?.code === 409) return false // 还没真正确认，交给轮询继续等
@@ -172,6 +176,8 @@ export class NetEaseLogin extends plugin {
 
   status () {
     const qq = String(this.e.user_id)
+    const pending = authStore.takePendingNotice(qq)
+    if (pending) return this.reply(pending)
     const creds = authStore.getCreds(qq)
     const c = Config.get('config', 'dashen', {}) || {}
     const logged = Boolean(creds?.reportToken || (c.reportToken && c.dts))

@@ -58,6 +58,9 @@ export class NetEaseStats extends plugin {
   }
 
   async query (e, name, title, view) {
+    // 补推上次登录成功但没发出去的通知（官方机器人异步回复超时）
+    const pending = authStore.takePendingNotice(e.user_id)
+    if (pending) await this.reply(pending).catch(() => {})
     try {
       const binding = current(e)
       const raw = await api.call(name, binding)

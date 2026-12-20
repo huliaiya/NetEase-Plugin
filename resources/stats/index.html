@@ -101,9 +101,9 @@
     {{ /each }}
   </div>
   {{ /if }}
-  {{ if d.friend_rank && d.friend_rank.length }}
+  {{ if friends && friends.length }}
   <div class="panel"><h2>好友段位排名</h2>
-    {{ each d.friend_rank fr }}
+    {{ each friends fr }}
     <div class="friend-row {{ fr.index<=3 ? ("r"+fr.index) : "" }} {{ fr.role_id==d.role_id ? "me" : "" }}"><span class="r">{{ if fr.index<=3 }}<img class="medal" src="{{_res_path}}gok/medal_{{ fr.medal }}.png">{{ else }}{{ fr.index }}{{ /if }}</span>{{ if fr.role_img_url }}<img class="fa" src="{{ fr.role_img_url }}" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">{{ /if }}<span class="fn">{{ fr.role_name || fr.role_id }}{{ if fr.role_id==d.role_id }}<span class="me-tag">我的排名</span>{{ /if }}</span><span class="fp">{{ if fr.rankInfo.icon }}<img class="lvl" src="{{_res_path}}{{ fr.rankInfo.icon }}">{{ /if }}{{ fr.rankInfo.name }}{{ if fr.rankInfo.score }}({{ fr.rankInfo.score }}){{ /if }}</span></div>
     {{ /each }}
   </div>

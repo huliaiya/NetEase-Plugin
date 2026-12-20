@@ -13,7 +13,7 @@ dashen:
   glClientType: '50'
   glSource: 'URS'
 
-# 查询目标游戏：u5 = 蛋仔派对（网易大神内部 appKey）
+# 默认游戏 appKey：u5 = 蛋仔派对，ma75 = 光·遇（各指令按游戏自动选，此项仅作兜底）
 gameId: 'u5'
 
 # 区服，抓包里 server=1

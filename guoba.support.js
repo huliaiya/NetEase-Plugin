@@ -40,10 +40,15 @@ export function supportGuoba () {
         { component: 'SOFT_GROUP_BEGIN', label: '基础设置' },
         {
           field: 'config.gameId',
-          label: '游戏 appKey',
-          bottomHelpMessage: '网易大神内部游戏标识，蛋仔派对为 u5。',
-          component: 'Input',
-          componentProps: { placeholder: 'u5' }
+          label: '默认游戏',
+          bottomHelpMessage: '网易大神内部游戏标识；蛋仔相关指令固定 u5，光·遇指令固定 ma75，此项只作通用接口的兜底默认值。',
+          component: 'Select',
+          componentProps: {
+            options: [
+              { label: '蛋仔派对（u5）', value: 'u5' },
+              { label: '光·遇（ma75）', value: 'ma75' }
+            ]
+          }
         },
         {
           field: 'config.server',
@@ -197,6 +202,7 @@ export function supportGuoba () {
             else if (numeric.has(field)) value = Math.max(0, Number(value) || 0)
             else if (field === 'appSignerUrl') value = String(value || '').trim().replace(/\/+$/, '')
             else if (field === 'autoCheckinTime') value = /^([01]?\d|2[0-3]):[0-5]\d$/.test(String(value || '').trim()) ? String(value).trim() : '08:00'
+            else if (field === 'gameId') value = value === 'ma75' ? 'ma75' : 'u5'
             Config.modify('config', field, value)
           } else if (group === 'dashen') {
             Config.modify('config', `dashen.${field}`, value)

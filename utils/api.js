@@ -61,7 +61,7 @@ async function getReportToken (binding, type = 'weekly') {
     return data
   }
   const body = {
-    appKey: c.gameId || 'u5',
+    appKey: binding.appKey || c.gameId || 'u5',
     roleId: String(binding.roleId),
     server: String(c.server || '1'),
     source: 1,
@@ -92,7 +92,7 @@ async function currentSeason () {
   try {
     const res = await fetch(`${GOD_BASE}/v1/app/gameData/game-season-time/getByAppKey`, {
       method: 'POST', headers: glHeaders(),
-      body: JSON.stringify({ appKey: cfg().gameId || 'u5' })
+      body: JSON.stringify({ appKey: 'u5' })
     })
     const json = JSON.parse(await res.text())
     const list = json.result || []
@@ -149,7 +149,7 @@ export async function call (name, binding, opts = {}) {
   const ctx = {
     token: rep.token,
     dts: rep.dts,
-    game: c.gameId || 'u5',
+    game: binding.appKey || c.gameId || 'u5',
     server: c.server || '1',
     role_id: binding.roleId,
     season_id: seasonId,

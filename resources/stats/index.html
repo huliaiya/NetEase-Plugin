@@ -36,6 +36,8 @@
   }
   .season-inner { width:100%; text-align:center; color:#3a3f5c; }
   .season-name { font-size:24px; font-weight:800; color:#4a4f70; margin-bottom:14px; }
+  .badge-icon { width:30px; height:30px; object-fit:contain; vertical-align:middle; margin-right:6px; }
+  .trend-icon { position:absolute; width:24px; height:24px; object-fit:contain; left:50%; transform:translateX(-50%); top:-14px; }
   .rank-badge { display:inline-block; background:linear-gradient(90deg,#ffd54f,#ffb300); color:#7a4a00; font-weight:900; font-size:28px; padding:6px 26px; border-radius:18px; box-shadow:0 4px 10px rgba(255,180,0,.4); margin-bottom:18px; }
   .nums-card { display:flex; justify-content:space-around; margin:0 18px 16px; padding:16px 10px; background:rgba(255,255,255,.92); border-radius:18px; box-shadow:0 6px 16px rgba(40,90,160,.12); }
   .nums-card .n { font-size:38px; font-weight:900; color:#3a3f5c; text-align:center; }
@@ -44,14 +46,24 @@
   .panel h2 { font-size:20px; color:#3a3f5c; margin-bottom:12px; border-left:5px solid #5cc8e8; padding-left:10px; }
   .chart { display:flex; align-items:flex-end; gap:6px; height:80px; border-bottom:2px solid #d8e6f5; }
   .bw { flex:1; text-align:center; }
-  .bar { width:60%; margin:0 auto; background:linear-gradient(180deg,#7de0c0,#4aa8e0); border-radius:5px 5px 0 0; }
+  .bar { position:relative; width:60%; margin:0 auto; background:linear-gradient(180deg,#7de0c0,#4aa8e0); border-radius:5px 5px 0 0; }
   .cap { font-size:13px; color:#9aa5bd; margin-top:3px; }
   .review-row { display:flex; justify-content:space-between; font-size:16px; padding:7px 4px; border-bottom:1px solid #eef3fa; }
-  .friend-row { display:flex; align-items:center; gap:10px; padding:7px 4px; border-bottom:1px solid #eef3fa; font-size:16px; }
-  .friend-row .r { width:24px; color:#ff8a65; font-weight:800; }
-  .friend-row .fa { width:30px; height:30px; border-radius:50%; object-fit:cover; background:#ffe082; }
-  .friend-row .fn { flex:1; font-weight:600; }
-  .friend-row .fp { color:#7a8098; }
+  .friend-row { display:flex; align-items:center; gap:12px; padding:9px 12px; margin-bottom:6px; border-radius:12px; font-size:16px; background:rgba(120,170,230,.18); }
+  .friend-row.r1 { background:linear-gradient(90deg,#ffe082,#ffecb3); }
+  .friend-row.r2 { background:linear-gradient(90deg,#b0bec5,#cfd8dc); }
+  .friend-row.r3 { background:linear-gradient(90deg,#ce93d8,#e1bee7); }
+  .friend-row.me { box-shadow:inset 0 0 0 2px #ff5252; }
+  .friend-row .medal { width:30px; height:30px; object-fit:contain; }
+  .friend-row .lvl { width:26px; height:26px; object-fit:contain; vertical-align:middle; margin-right:4px; }
+  .friend-row .r { width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:900; background:linear-gradient(135deg,#ffb74d,#ff8a65); flex-shrink:0; }
+  .friend-row.r1 .r { background:linear-gradient(135deg,#ffca28,#ff8f00); }
+  .friend-row.r2 .r { background:linear-gradient(135deg,#b0bec5,#78909c); }
+  .friend-row.r3 .r { background:linear-gradient(135deg,#ce93d8,#9c27b0); }
+  .friend-row .fa { width:34px; height:34px; border-radius:50%; object-fit:cover; background:#ffe082; border:2px solid #fff; flex-shrink:0; }
+  .friend-row .fn { flex:1; font-weight:700; }
+  .friend-row .fp { color:#5a6b9c; font-weight:600; font-size:14px; }
+  .me-tag { display:inline-block; background:#ff5252; color:#fff; font-size:12px; font-weight:800; padding:2px 8px; border-radius:8px; margin-left:6px; }
   .foot { text-align:center; color:#eaf2ff; font-size:15px; background:rgba(58,63,92,.55); padding:7px 0; margin:12px 18px 0; border-radius:12px; }
 </style>
 </head>
@@ -67,7 +79,7 @@
   <div class="season-card">
     <div class="season-inner">
       <div class="season-name">异界大冒险 · 赛季数据</div>
-      <div class="rank-badge">赛季最高 {{ d.max_pvp_level ?? '-' }}</div>
+      <div class="rank-badge">{{ if seasonRank.icon }}<img class="badge-icon" src="{{_res_path}}{{ seasonRank.icon }}">{{ /if }}赛季最高 {{ seasonRank.name || (d.max_pvp_level ?? '-') }}</div>
     </div>
   </div>
   <div class="nums-card">
@@ -75,10 +87,10 @@
     <div><div class="n">{{ d.champion_num ?? '-' }}</div><div class="l">夺冠次数</div></div>
     <div><div class="n">{{ d.endgame_num ?? '-' }}</div><div class="l">终局派对</div></div>
   </div>
-  {{ if d.pvp_trend && d.pvp_trend.length }}
+  {{ if trend && trend.length }}
   <div class="panel"><h2>段位趋势</h2><div class="chart">
-    {{ each d.pvp_trend pt }}
-    <div class="bw"><div class="bar" style="height:{{ ((pt.value||0)/maxTrend*70)+6 }}px"></div><div class="cap">{{ pt.date || '-' }}</div></div>
+    {{ each trend pt }}
+    <div class="bw"><div class="bar" style="height:{{ ((pt.value||0)/maxTrend*70)+6 }}px">{{ if pt.rankInfo.icon }}<img class="trend-icon" src="{{_res_path}}{{ pt.rankInfo.icon }}">{{ /if }}</div><div class="cap">{{ pt.date || '-' }}</div></div>
     {{ /each }}
   </div></div>
   {{ /if }}
@@ -92,7 +104,7 @@
   {{ if d.friend_rank && d.friend_rank.length }}
   <div class="panel"><h2>好友段位排名</h2>
     {{ each d.friend_rank fr }}
-    <div class="friend-row"><span class="r">{{ fr.index }}</span>{{ if fr.role_img_url }}<img class="fa" src="{{ fr.role_img_url }}" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">{{ /if }}<span class="fn">{{ fr.role_name || fr.role_id }}</span><span class="fp">段位 {{ fr.pvp_level }}</span></div>
+    <div class="friend-row {{ fr.index<=3 ? ("r"+fr.index) : "" }} {{ fr.role_id==d.role_id ? "me" : "" }}"><span class="r">{{ if fr.index<=3 }}<img class="medal" src="{{_res_path}}gok/medal_{{ fr.medal }}.png">{{ else }}{{ fr.index }}{{ /if }}</span>{{ if fr.role_img_url }}<img class="fa" src="{{ fr.role_img_url }}" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">{{ /if }}<span class="fn">{{ fr.role_name || fr.role_id }}{{ if fr.role_id==d.role_id }}<span class="me-tag">我的排名</span>{{ /if }}</span><span class="fp">{{ if fr.rankInfo.icon }}<img class="lvl" src="{{_res_path}}{{ fr.rankInfo.icon }}">{{ /if }}{{ fr.rankInfo.name }}{{ if fr.rankInfo.score }}({{ fr.rankInfo.score }}){{ /if }}</span></div>
     {{ /each }}
   </div>
   {{ /if }}

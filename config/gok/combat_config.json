@@ -1,0 +1,183 @@
+{
+  "share": {
+       "imgUrl": "https://img.166.net/gameyw-misc/opd/squash/20240111/161414-daog0frty6.png",
+       "title": "蛋仔派对战绩查询工具",
+       "desc": "蛋仔战绩、好友数据全知晓，一键查阅你的战绩情报"
+  },
+  "levelInfoMap": {
+       "0": {
+            "name": "一阶鹌鹑蛋IV",
+            "icon": "https://img.166.net/gameyw-misc/opd/squash/20240111/153355-ks7jmc15o8.png"
+       },
+       "1": {
+            "name": "一阶鹌鹑蛋III",
+            "icon": "https://img.166.net/gameyw-misc/opd/squash/20240111/153355-ks7jmc15o8.png"
+       },
+       "2": {
+            "name": "一阶鹌鹑蛋II",
+            "icon": "https://img.166.net/gameyw-misc/opd/squash/20240111/153355-ks7jmc15o8.png"
+       },
+       "3": {
+            "name": "一阶鹌鹑蛋I",
+            "icon": "https://img.166.net/gameyw-misc/opd/squash/20240111/153355-ks7jmc15o8.png"
+       },
+       "4": {
+            "name": "二阶鸽子蛋IV",
+            "icon": "https://img.166.net/gameyw-misc/opd/squash/20240111/153355-lkctfg27ih.png"
+       },
+       "5": {
+            "name": "二阶鸽子蛋III",
+            "icon": "https://img.166.net/gameyw-misc/opd/squash/20240111/153355-lkctfg27ih.png"
+       },
+       "6": {
+            "name": "二阶鸽子蛋II",
+            "icon": "https://img.166.net/gameyw-misc/opd/squash/20240111/153355-lkctfg27ih.png"
+       },
+       "7": {
+            "name": "二阶鸽子蛋I",
+            "icon": "https://img.166.net/gameyw-misc/opd/squash/20240111/153355-lkctfg27ih.png"
+       },
+       "8": {
+            "name": "三阶鸡蛋V",
+            "icon": "https://img.166.net/gameyw-misc/opd/squash/20230301/150742-ypv3iwne8m.png"
+       },
+       "9": {
+            "name": "三阶鸡蛋IV",
+            "icon": "https://img.166.net/gameyw-misc/opd/squash/20240111/153355-m1j3vurdeq.png"
+       },
+       "10": {
+            "name": "三阶鸡蛋III",
+            "icon": "https://img.166.net/gameyw-misc/opd/squash/20240111/153355-m1j3vurdeq.png"
+       },
+       "11": {
+            "name": "三阶鸡蛋II",
+            "icon": "https://img.166.net/gameyw-misc/opd/squash/20240111/153355-m1j3vurdeq.png"
+       },
+       "12": {
+            "name": "三阶鸡蛋I",
+            "icon": "https://img.166.net/gameyw-misc/opd/squash/20240111/153355-m1j3vurdeq.png"
+       },
+       "13": {
+            "name": "四阶鹅蛋V",
+            "icon": "https://img.166.net/gameyw-misc/opd/squash/20240111/153355-q2mwv31ic5.png"
+       },
+       "14": {
+            "name": "四阶鹅蛋IV",
+            "icon": "https://img.166.net/gameyw-misc/opd/squash/20240111/153355-q2mwv31ic5.png"
+       },
+       "15": {
+            "name": "四阶鹅蛋III",
+            "icon": "https://img.166.net/gameyw-misc/opd/squash/20240111/153355-q2mwv31ic5.png"
+       },
+       "16": {
+            "name": "四阶鹅蛋II",
+            "icon": "https://img.166.net/gameyw-misc/opd/squash/20240111/153355-q2mwv31ic5.png"
+       },
+       "17": {
+            "name": "四阶鹅蛋I",
+            "icon": "https://img.166.net/gameyw-misc/opd/squash/20240111/153355-q2mwv31ic5.png"
+       },
+       "18": {
+            "name": "五阶鸵鸟蛋V",
+            "icon": "https://img.166.net/gameyw-misc/opd/squash/20240111/153355-8qnzrsajdo.png"
+       },
+       "19": {
+            "name": "五阶鸵鸟蛋IV",
+            "icon": "https://img.166.net/gameyw-misc/opd/squash/20240111/153355-8qnzrsajdo.png"
+       },
+       "20": {
+            "name": "五阶鸵鸟蛋III",
+            "icon": "https://img.166.net/gameyw-misc/opd/squash/20240111/153355-8qnzrsajdo.png"
+       },
+       "21": {
+            "name": "五阶鸵鸟蛋II",
+            "icon": "https://img.166.net/gameyw-misc/opd/squash/20240111/153355-8qnzrsajdo.png"
+       },
+       "22": {
+            "name": "五阶鸵鸟蛋I",
+            "icon": "https://img.166.net/gameyw-misc/opd/squash/20240111/153355-8qnzrsajdo.png"
+       },
+       "23": {
+            "name": "六阶恐龙蛋V",
+            "icon": "https://img.166.net/gameyw-misc/opd/squash/20240111/155812-twjbsa3en6.png"
+       },
+       "24": {
+            "name": "六阶恐龙蛋IV",
+            "icon": "https://img.166.net/gameyw-misc/opd/squash/20240111/155812-twjbsa3en6.png"
+       },
+       "25": {
+            "name": "六阶恐龙蛋III",
+            "icon": "https://img.166.net/gameyw-misc/opd/squash/20240111/155812-twjbsa3en6.png"
+       },
+       "26": {
+            "name": "六阶恐龙蛋II",
+            "icon": "https://img.166.net/gameyw-misc/opd/squash/20240111/155812-twjbsa3en6.png"
+       },
+       "27": {
+            "name": "六阶恐龙蛋I",
+            "icon": "https://img.166.net/gameyw-misc/opd/squash/20240111/155812-twjbsa3en6.png"
+       }
+  },
+  "highestRankList": [
+       {
+            "range": [
+                 0,
+                 1699
+            ],
+            "name": "巅峰凤凰蛋V",
+            "icon": "https://img.166.net/gameyw-misc/opd/squash/20240111/153355-jsbpu5qmrl.png"
+       },
+       {
+            "range": [
+                 1700,
+                 1899
+            ],
+            "name": "巅峰凤凰蛋IV",
+            "icon": "https://img.166.net/gameyw-misc/opd/squash/20240111/153355-jsbpu5qmrl.png"
+       },
+       {
+            "range": [
+                 1900,
+                 2099
+            ],
+            "name": "巅峰凤凰蛋III",
+            "icon": "https://img.166.net/gameyw-misc/opd/squash/20240111/153355-jsbpu5qmrl.png"
+       },
+       {
+            "range": [
+                 2100,
+                 2299
+            ],
+            "name": "巅峰凤凰蛋II",
+            "icon": "https://img.166.net/gameyw-misc/opd/squash/20240111/153355-jsbpu5qmrl.png"
+       },
+       {
+            "range": [
+                 2300,
+                 2499
+            ],
+            "name": "巅峰凤凰蛋I",
+            "icon": "https://img.166.net/gameyw-misc/opd/squash/20240111/153355-jsbpu5qmrl.png"
+       },
+       {
+            "range": [
+                 2500,
+                 9999999999
+            ],
+            "name": "超级凤凰蛋",
+            "icon": "https://img.166.net/gameyw-misc/opd/squash/20240111/153355-h8jpgnbc4t.png"
+       }
+  ],
+  "seasonReportMap": {
+    "14": "https://act.ds.163.com/87cdb204e3643fe9/s14?wvFullScreen=true&wvStatusBarStyle=white",
+    "13": "https://act.ds.163.com/87cdb204e3643fe9/s13?wvFullScreen=true&wvStatusBarStyle=white",
+    "12": "https://act.ds.163.com/87cdb204e3643fe9/s12?wvFullScreen=true&wvStatusBarStyle=white",
+    "11": "https://act.ds.163.com/87cdb204e3643fe9/s11?wvFullScreen=true&wvStatusBarStyle=white",
+    "10": "https://act.ds.163.com/bcaa21371c88c6e4/?wvFullScreen=true&wvStatusBarStyle=white",
+    "9": "https://act.ds.163.com/b28f090e39457aa3?wvFullScreen=true&wvStatusBarStyle=white",
+    "8": "https://act.ds.163.com/93bddf3406b25a9b?wvFullScreen=true&wvStatusBarStyle=white",
+    "7": "https://act.ds.163.com/d358426772689a91?wvFullScreen=true&wvStatusBarStyle=white",
+    "6": "https://act.ds.163.com/0de34ed4f43a4703/?wvFullScreen=true&wvStatusBarStyle=black"
+  }
+
+}

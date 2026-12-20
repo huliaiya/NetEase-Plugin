@@ -2,6 +2,7 @@ import api from '../utils/api.js'
 import authStore from '../utils/authStore.js'
 import renderUtil from '../utils/render.js'
 import { fetchRandomBg } from '../utils/randomBg.js'
+import rank from '../utils/rank.js'
 
 function current (e) {
   // 战绩查询固定用蛋仔派对角色（appKey=u5），找不到才回落当前角色
@@ -110,10 +111,13 @@ export class NetEaseStats extends plugin {
   }
 
   season (e) { return this.query(e, 'role', '蛋仔派对赛季战绩', roleView, 'stats/index', d => ({
-    d: { ...d, party_review: (d?.party_review || []).slice(0, 6), friend_rank: (d?.friend_rank || []).slice(0, 6) },
+    d: { ...d, party_review: (d?.party_review || []).slice(0, 6) },
+    friends: (d?.friend_rank || []).slice(0, 6).map(fr => ({ ...fr, rankInfo: rank.friendRank(fr), medal: ["gold","silver","bronze"][Number(fr.index)-1] || "" })),
+    seasonRank: rank.byLevel(d?.max_pvp_level),
+    trend: (d?.pvp_trend || []).map(pt => ({ ...pt, rankInfo: rank.byLevel(pt.value) })),
     maxTrend: maxTrend(d)
   })) }
   // 周报和好友的数据都来自 role/detail（role 接口），week/friend 接口无有效数据
   weekly (e) { return this.query(e, 'role', '蛋仔派对周报', weekView, 'stats/weekly', d => ({ rows: [['派对次数', d?.party_num ?? '-'], ['夺冠次数', d?.champion_num ?? '-'], ['终局次数', d?.endgame_num ?? '-']] })) }
-  friends (e) { return this.query(e, 'role', '蛋仔派对好友', friendView, 'stats/friends', d => ({ list: (d?.friend_rank || []).slice(0, 10) })) }
+  friends (e) { return this.query(e, 'role', '蛋仔派对好友', friendView, 'stats/friends', d => ({ list: (d?.friend_rank || []).slice(0, 10).map(fr => ({ ...fr, rankInfo: rank.friendRank(fr) })) })) }
 }

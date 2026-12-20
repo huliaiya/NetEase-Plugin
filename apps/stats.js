@@ -138,7 +138,7 @@ export class NetEaseStats extends plugin {
     })(),
     maxTrend: maxTrend(d)
   })) }
-  // 周报和好友的数据都来自 role/detail（role 接口），week/friend 接口无有效数据
+  // 周报数据来自 role/detail；好友数据来自 friend/detail（friend_stat + friend_game_status）
   weekly (e) { return this.query(e, 'role', '蛋仔派对周报', weekView, 'stats/weekly', d => ({ rows: [['派对次数', d?.party_num ?? '-'], ['夺冠次数', d?.champion_num ?? '-'], ['终局次数', d?.endgame_num ?? '-']] })) }
   friends (e) { return this.query(e, 'friend', '蛋仔派对好友', friendView, 'stats/friends', async (d, binding) => {
     let me = {}

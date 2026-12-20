@@ -233,7 +233,7 @@ export class NetEaseCheckin extends plugin {
       rule: [
         { reg: '^#蛋仔签到$', fnc: 'checkinEgg' },
         { reg: '^#光遇签到$', fnc: 'checkinSky' },
-        { reg: '^#(?:网易)?签名(?:服务)?状态$', fnc: 'signerStatus' }
+        { reg: '^#(?:网易)?签名(?:服务器?)?状态$', fnc: 'signerStatus' }
       ]
     })
     ensureAutoCheckinTimer()

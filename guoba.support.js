@@ -1,0 +1,137 @@
+import { Config, PluginName } from '#components'
+
+// 锅巴面板里要打码的敏感字段（用 InputPassword，且快照时返回掩码）
+const SECRET_FIELDS = ['cookie', 'reportToken', 'glToken', 'glUid', 'glDeviceId']
+
+function mask (value) {
+  const text = value == null ? '' : String(value)
+  if (!text) return ''
+  if (text.length <= 10) return text
+  return `${text.slice(0, 6)}...${text.slice(-4)}`
+}
+
+function snapshot () {
+  const cfg = Config.get('config') || {}
+  const dashen = { ...(cfg.dashen || {}) }
+  for (const key of SECRET_FIELDS) dashen[key] = mask(dashen[key])
+  return { config: cfg, dashen }
+}
+
+export function supportGuoba () {
+  const cfg = Config.get('config') || {}
+  const dashen = cfg.dashen || {}
+
+  return {
+    pluginInfo: {
+      name: '网易游戏插件',
+      title: '网易游戏插件',
+      author: 'huli',
+      description: '网易大神战绩 / 赛季 / 周报 / 好友查询',
+      isV3: true,
+      isV2: false
+    },
+    configInfo: {
+      schemas: [
+        { component: 'SOFT_GROUP_BEGIN', label: '基础设置' },
+        {
+          field: 'config.gameId',
+          label: '游戏 appKey',
+          bottomHelpMessage: '网易大神内部游戏标识，蛋仔派对为 u5。',
+          component: 'Input',
+          componentProps: { placeholder: 'u5' }
+        },
+        {
+          field: 'config.server',
+          label: '区服',
+          component: 'Input',
+          componentProps: { placeholder: '1' }
+        },
+        {
+          field: 'config.cacheMinutes',
+          label: '数据缓存分钟',
+          bottomHelpMessage: '同一角色查询结果缓存多久，避免频繁打接口。',
+          component: 'InputNumber',
+          componentProps: { min: 0, max: 1440 }
+        },
+        {
+          field: 'config.defaultIndex',
+          label: '默认角色序号',
+          bottomHelpMessage: '查谁：绑定表里的第几个角色，0 = 第一个。',
+          component: 'InputNumber',
+          componentProps: { min: 0 }
+        },
+        {
+          component: 'SOFT_GROUP_BEGIN',
+          label: '登录凭据'
+        },
+        {
+          component: 'Divider',
+          label: '推荐用 #网易扫码 登录，下面会自动填。手动填仅备用。'
+        },
+        {
+          field: 'dashen.reportToken',
+          label: '战绩 token',
+          bottomHelpMessage: '扫码后自动保存，一般不用手填。',
+          component: 'InputPassword'
+        },
+        {
+          field: 'dashen.dts',
+          label: '数据日期 (dts)',
+          component: 'Input',
+          componentProps: { placeholder: '20261207' }
+        },
+        {
+          field: 'dashen.glUid',
+          label: '用户 UID',
+          component: 'InputPassword'
+        },
+        {
+          field: 'dashen.cookie',
+          label: '登录 Cookie',
+          component: 'InputPassword'
+        },
+        {
+          component: 'SOFT_GROUP_BEGIN',
+          label: '高级'
+        },
+        {
+          field: 'dashen.glVersion',
+          label: '客户端版本',
+          component: 'Input',
+          componentProps: { placeholder: '4.28.0' }
+        },
+        {
+          field: 'dashen.glClientType',
+          label: '客户端类型',
+          component: 'Input',
+          componentProps: { placeholder: '50' }
+        },
+        {
+          field: 'dashen.glSource',
+          label: '登录来源',
+          component: 'Input',
+          componentProps: { placeholder: 'URS' }
+        },
+        {
+          field: 'dashen.glDeviceId',
+          label: '设备 ID',
+          component: 'InputPassword'
+        }
+      ],
+      getConfigData () {
+        return snapshot()
+      },
+      setConfigData (data, { Result }) {
+        for (const [key, value] of Object.entries(data || {})) {
+          // 掩码值 = 用户没改，跳过不写
+          if (typeof value === 'string' && value.includes('...')) continue
+          const [group, field] = key.split('.')
+          if (!field) continue
+          if (group === 'config') Config.modify('config', field, value)
+          else if (group === 'dashen') Config.modify('config', `dashen.${field}`, value)
+        }
+        return Result?.ok?.({}, '已保存') ?? {}
+      }
+    }
+  }
+}

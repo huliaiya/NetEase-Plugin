@@ -6,16 +6,37 @@
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
     width: 760px;
+    min-height: 560px;
     padding: 40px 44px;
     font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
-    background: linear-gradient(135deg, #fff8e1 0%, #fce4ec 100%);
     color: #333;
+    position: relative;
+    background: linear-gradient(135deg, #fff8e1 0%, #fce4ec 100%);
   }
+  {{ if bgUrl }}
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image: url("{{ bgUrl }}");
+    background-position: center;
+    background-size: cover;
+    z-index: -2;
+  }
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: rgba(255, 253, 248, .82);
+    backdrop-filter: blur(6px);
+    z-index: -1;
+  }
+  {{ /if }}
   .card {
-    background: #fff;
+    background: rgba(255, 255, 255, .88);
     border-radius: 20px;
     padding: 34px 38px;
-    box-shadow: 0 8px 30px rgba(0,0,0,.08);
+    box-shadow: 0 8px 30px rgba(0,0,0,.12);
   }
   .header { display: flex; align-items: center; gap: 16px; margin-bottom: 8px; }
   .logo {
@@ -25,7 +46,7 @@
     font-size: 30px;
   }
   h1 { font-size: 30px; color: #e65100; }
-  .sub { color: #999; font-size: 14px; margin: 4px 0 26px; }
+  .sub { color: #888; font-size: 14px; margin: 4px 0 26px; }
   .group { margin-bottom: 22px; }
   .group-title {
     font-size: 15px; font-weight: 700; color: #fff;
@@ -35,14 +56,14 @@
   }
   .row {
     display: flex; justify-content: space-between; align-items: center;
-    padding: 9px 4px; border-bottom: 1px dashed #eee;
+    padding: 9px 4px; border-bottom: 1px dashed #e8e0d8;
   }
   .cmd {
     font-family: Consolas, monospace; font-size: 15px;
     color: #d84315; font-weight: 600;
   }
   .desc { font-size: 14px; color: #666; }
-  .foot { text-align: center; color: #bbb; font-size: 12px; margin-top: 24px; }
+  .foot { text-align: center; color: #aaa; font-size: 12px; margin-top: 24px; }
 </style>
 </head>
 <body>

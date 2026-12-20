@@ -1,4 +1,5 @@
 import Config from '#components/Config.js'
+import { fetchRandomBg } from '../utils/randomBg.js'
 
 const HELP_GROUPS = [
   {
@@ -78,7 +79,8 @@ export class NetEaseHelp extends plugin {
   async help (e) {
     try {
       if (e?.runtime?.render) {
-        await e.runtime.render('NetEase-Plugin', 'help/index', { groups: HELP_GROUPS })
+        const bgUrl = await fetchRandomBg()
+        await e.runtime.render('NetEase-Plugin', 'help/index', { groups: HELP_GROUPS, bgUrl })
         return true
       }
     } catch (err) {

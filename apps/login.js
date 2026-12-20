@@ -187,7 +187,7 @@ export class NetEaseLogin extends plugin {
     if (!creds && !count) return this.reply('你现在没有登录网易大神，无需退出。')
     return this.reply(`已退出网易大神登录：已清除本账号的登录凭据${count ? `及 ${count} 个绑定角色` : ''}。\n之后查询需要重新 #网易登录 扫码。`)
   }
-  status () {
+  async status () {
     const qq = String(this.e.user_id)
     const pending = authStore.takePendingNotice(qq)
     if (pending) return this.reply(pending)
@@ -196,23 +196,37 @@ export class NetEaseLogin extends plugin {
     const logged = Boolean(creds?.reportToken || (c.reportToken && c.dts))
     const list = authStore.listBindings(qq)
     const games = [...new Set(list.map(b => b.game).filter(Boolean))].join('、')
-    const lines = [`登录状态：${logged ? '已登录' : '未登录'}`]
     const dayMs = 24 * 60 * 60 * 1000
     const fmt = (ts, withTime) => new Intl.DateTimeFormat('zh-CN', withTime
       ? { timeZone: 'Asia/Shanghai', dateStyle: 'short', timeStyle: 'short' }
       : { timeZone: 'Asia/Shanghai' }).format(new Date(ts))
+
+    let loginText = ''
     if (creds?.loginAt) {
       const days = Math.max(0, Math.floor((Date.now() - creds.loginAt) / dayMs))
-      lines.push(`登录时间：${fmt(creds.loginAt)}（已登录 ${days} 天）`)
+      loginText = `${fmt(creds.loginAt)}（已登录 ${days} 天）`
     }
+    let expireText = logged ? '未知（重新 #网易登录 扫码后可读取 cookie 过期时间）' : '—'
+    let expired = false
     if (creds?.expiresAt) {
       const remain = Math.ceil((creds.expiresAt - Date.now()) / dayMs)
-      lines.push(remain > 0
-        ? `过期天数：还剩约 ${remain} 天（${fmt(creds.expiresAt, true)} 过期）`
-        : `过期天数：已过期（${fmt(creds.expiresAt, true)}），请重新 #网易登录`)
-    } else if (logged) {
-      lines.push('过期天数：未知（重新 #网易登录 扫码后可读取 cookie 过期时间）')
+      if (remain > 0) expireText = `还剩约 ${remain} 天（${fmt(creds.expiresAt, true)} 过期）`
+      else { expireText = `已过期（${fmt(creds.expiresAt, true)}），请重新 #网易登录`; expired = true }
     }
+    const cur = authStore.currentIndex(qq)
+    const roles = list.map((b, i) => ({ name: b.nickname || b.roleId, game: b.game || '', current: i === cur }))
+
+    if (this.e?.runtime?.render) {
+      try {
+        await this.e.runtime.render('NetEase-Plugin', 'login/status', { logged, loginText, expireText, expired, roleCount: list.length, games, roles, imgType: 'png' })
+        return true
+      } catch (err) {
+        globalThis.logger?.warn?.(`[网易登录状态] 渲染失败，回退文字：${err?.message || err}`)
+      }
+    }
+    const lines = [`登录状态：${logged ? '已登录' : '未登录'}`]
+    if (loginText) lines.push(`登录时间：${loginText}`)
+    lines.push(`过期天数：${expireText}`)
     lines.push(`已绑定角色：${list.length} 个${games ? `（${games}）` : ''}`)
     return this.reply(lines.join('\n'))
   }

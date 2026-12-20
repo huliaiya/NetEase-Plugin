@@ -61,7 +61,8 @@ const HELP_GROUPS = [
     title: '其它',
     items: [
       { cmd: '#网易帮助', desc: '查看本帮助（所有人可用）' },
-      { cmd: '#签名服务状态', desc: '查看签名服务运行状态' }
+      { cmd: '#签名服务状态', desc: '查看签名服务运行状态' },
+      { cmd: '#redis状态', desc: '查看 Redis 服务器（并发队列）状态' }
     ]
   }
 ]

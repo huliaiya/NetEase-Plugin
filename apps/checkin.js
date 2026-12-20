@@ -233,7 +233,8 @@ export class NetEaseCheckin extends plugin {
       rule: [
         { reg: '^#蛋仔签到$', fnc: 'checkinEgg' },
         { reg: '^#光遇签到$', fnc: 'checkinSky' },
-        { reg: '^#(?:网易)?签名(?:服务器?)?状态$', fnc: 'signerStatus' }
+        { reg: '^#(?:网易)?签名(?:服务器?)?状态$', fnc: 'signerStatus' },
+        { reg: '^#[Rr]edis状态$', fnc: 'redisStatus' }
       ]
     })
     ensureAutoCheckinTimer()
@@ -311,6 +312,58 @@ export class NetEaseCheckin extends plugin {
       `累计已处理请求：${data.totalRequests}`,
       `累计已签名：${data.totalSigned}`,
       `并发队列：活跃 ${data.activeThreads}/${data.poolSize} · 排队 ${data.queuedTasks}/${data.queueCapacity} · 已完成 ${data.completedTasks}`
+    ].join('\n'))
+  }
+
+  async redisStatus (e) {
+    const base = signerBase()
+    if (!base) return this.reply(SIGNER_MISSING_TEXT)
+    let s = null
+    let err = ''
+    try {
+      const res = await fetch(`${base}/status.json`, { signal: AbortSignal.timeout(8000) })
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      s = await res.json()
+    } catch (e2) {
+      err = String(e2?.message || e2)
+    }
+    const mb = (b) => (b > 0 ? (b / 1048576).toFixed(1) + 'M' : '-')
+    const pct = s?.memTotal > 0 && s?.memUsed > 0 ? s.memUsed * 100 / s.memTotal : 0
+    const data = {
+      running: !!s?.running,
+      runningText: s?.running ? '运行中' : '已停止',
+      version: s?.version || '-',
+      uptimeText: s ? fmtUptime(s.uptime) : '-',
+      memUsedText: mb(s?.memUsed),
+      memPeakText: mb(s?.memPeak),
+      memPercentText: pct ? pct.toFixed(2) + '%' : '-',
+      memBarWidth: Math.max(1.5, Math.min(100, pct)).toFixed(2),
+      connCurrent: s?.activeThreads ?? '-',
+      connBlocked: s?.queuedTasks ?? '-',
+      totalCommands: s?.totalRequests ?? '-',
+      queueCapacity: s?.queueCapacity ?? '-',
+      queuedTasks: s?.queuedTasks ?? '-',
+      completedTasks: s?.completedTasks ?? '-',
+      err: err ? `无法连接：${err}` : ''
+    }
+    if (e?.runtime?.render) {
+      try {
+        await e.runtime.render('NetEase-Plugin', 'signer/redis', { ...data, imgType: 'png' })
+        return true
+      } catch (renderErr) {
+        globalThis.logger?.warn?.(`[Redis状态] 渲染失败，回退文字：${renderErr?.message || renderErr}`)
+      }
+    }
+    if (err) return this.reply(`签名服务不可用：${err}`)
+    return this.reply([
+      'Redis 服务器（并发队列）状态',
+      `状态：${data.runningText}`,
+      `版本：v${data.version}`,
+      `运行时间：${data.uptimeText}`,
+      `内存使用：${data.memUsedText}（物理占用 ${data.memPercentText}，历史峰值 ${data.memPeakText}）`,
+      `当前连接：${data.connCurrent}，阻塞连接：${data.connBlocked}`,
+      `累计处理命令：${data.totalCommands}`,
+      `队列：容量 ${data.queueCapacity}，排队中 ${data.queuedTasks}，已完成 ${data.completedTasks}`
     ].join('\n'))
   }
 

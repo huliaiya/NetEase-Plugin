@@ -3,49 +3,45 @@
 <head>
 <meta charset="utf-8">
 <style>
-  :root { --ink:#4a3f6b; --ink-soft:rgba(74,63,107,.6); }
   * { margin:0; padding:0; box-sizing:border-box; }
   body {
-    width:960px; padding:44px;
-    font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;
-    color:var(--ink); position:relative;
-    background:linear-gradient(135deg,#ffe0ec,#e8dcff 50%,#d9f0ff);
+    width: 640px; font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;
+    color:#3a3f5c; background:linear-gradient(180deg,#6ba8e8,#8fd0f0 22%,#b8e8f5 60%,#d9f5f8 100%);
+    padding-bottom:20px; position:relative; min-height:640px;
   }
-  {{ if bgUrl }}
-  body::before { content:""; position:fixed; inset:0; background-image:url("{{ bgUrl }}"); background-position:center; background-size:cover; z-index:-3; }
-  {{ /if }}
-  body::after { content:""; position:fixed; inset:0; background:linear-gradient(135deg,rgba(255,224,236,.6),rgba(232,220,255,.55),rgba(217,240,255,.6)); backdrop-filter:blur(18px); z-index:-2; }
-  .hero {
-    border:1px solid rgba(255,255,255,.85); border-radius:24px;
-    background:linear-gradient(115deg,rgba(255,255,255,.75),rgba(255,255,255,.3));
-    box-shadow:0 18px 44px rgba(101,93,153,.16),inset 0 1px 0 #fff;
-    backdrop-filter:blur(24px); padding:20px 28px; margin-bottom:18px;
-  }
-  .hero h1 { font-size:26px; color:#e65100; }
-  .hero .meta { font-size:13px; color:var(--ink-soft); margin-top:5px; }
-  .panel {
-    border:1px solid rgba(255,255,255,.8); border-radius:20px;
-    background:rgba(255,255,255,.72); box-shadow:0 14px 36px rgba(93,103,151,.12),inset 0 1px 0 #fff;
-    backdrop-filter:blur(20px); padding:20px 24px;
-  }
-  .row { display:flex; justify-content:space-between; padding:14px 6px; border-bottom:1px dashed rgba(180,170,200,.3); font-size:17px; }
-  .row:last-child { border-bottom:none; }
-  .row .k { color:var(--ink-soft); }
-  .row .v { font-weight:700; color:#ff7043; }
-  .foot { text-align:center; color:rgba(74,63,107,.45); font-size:12px; margin-top:16px; }
+  .top-glow { position:absolute; top:0; left:0; right:0; height:120px; opacity:.5; background:url("{{_res_path}}gok/purple-top.60e55779.png") no-repeat center top/100%; pointer-events:none; }
+  .hd { position:relative; text-align:center; color:#fff; font-size:22px; font-weight:800; padding:18px 0 14px; text-shadow:0 2px 6px rgba(40,90,160,.5); }
+  .tabs { display:flex; gap:8px; margin:0 18px 14px; }
+  .tab { flex:1; text-align:center; font-size:16px; font-weight:800; padding:9px 0; border-radius:12px; background:rgba(255,255,255,.55); color:#5a6b9c; }
+  .tab.on { background:linear-gradient(90deg,#7de0c0,#5cc8e8); color:#fff; box-shadow:0 4px 12px rgba(90,200,180,.4); }
+  .week-title { font-size:32px; font-weight:900; color:#fff; margin:6px 18px 12px; text-shadow:2px 3px 0 rgba(40,90,160,.4),0 0 8px rgba(255,255,255,.5); letter-spacing:2px; }
+  .data-card { margin:0 18px 16px; border-radius:18px; background:url("{{_res_path}}gok/bg-seasons.bde91280.png") no-repeat center/100% 100%; min-height:220px; padding:40px 30px; display:flex; align-items:center; }
+  .data-inner { width:100%; }
+  .data-head { display:flex; justify-content:space-between; font-size:14px; font-weight:800; color:#4a4f70; border-bottom:2px solid #d8e0f0; padding-bottom:8px; margin-bottom:16px; }
+  .data-nums { display:flex; justify-content:space-around; text-align:center; }
+  .data-nums .n { font-size:44px; font-weight:900; color:#3a3f5c; }
+  .data-nums .l { font-size:14px; color:#7a8098; }
+  .tip { text-align:center; font-size:18px; font-weight:800; color:#5a6b9c; margin:14px 0; }
+  .go-game { margin:0 100px; text-align:center; background:linear-gradient(90deg,#ffe082,#ffca28); color:#7a4a00; font-weight:900; font-size:20px; padding:14px; border-radius:30px; box-shadow:0 4px 12px rgba(255,200,0,.35); }
+  .foot { text-align:center; color:rgba(255,255,255,.85); font-size:12px; margin-top:16px; text-shadow:0 1px 3px rgba(0,0,0,.2); }
 </style>
 </head>
 <body>
-  <div class="hero">
-    <h1>蛋仔派对 · 周报</h1>
-    <div class="meta">本周战绩概览</div>
+  <div class="top-glow"></div>
+  <div class="hd">蛋仔派对大神战绩工具</div>
+  <div class="tabs"><div class="tab">赛季数据</div><div class="tab">好友数据</div><div class="tab on">数据周报</div></div>
+  <div class="week-title">本周战绩</div>
+  <div class="data-card">
+    <div class="data-inner">
+      <div class="data-head"><span>我的数据</span><span>仅供参考，具体以游戏内为准</span></div>
+      <div class="data-nums">
+        {{ each rows r }}
+        <div><div class="n">{{ r[1] }}</div><div class="l">{{ r[0] }}</div></div>
+        {{ /each }}
+      </div>
+    </div>
   </div>
-  <div class="panel">
-    {{ each rows r }}
-    <div class="row"><span class="k">{{ r[0] }}</span><span class="v">{{ r[1] }}</span></div>
-    {{ /each }}
-    {{ if !rows || !rows.length }}<div class="row"><span class="k">暂无数据，先打开大神战绩页触发</span></div>{{ /if }}
-  </div>
-  <div class="foot">#蛋仔周报 · NetEase-Plugin · 作者 huli</div>
+  <div class="go-game">前往游戏</div>
+  <div class="foot">允许大神APP获取你的游戏数据 · NetEase-Plugin</div>
 </body>
 </html>

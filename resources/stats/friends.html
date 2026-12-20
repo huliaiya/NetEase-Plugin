@@ -3,56 +3,50 @@
 <head>
 <meta charset="utf-8">
 <style>
-  :root { --ink:#4a3f6b; --ink-soft:rgba(74,63,107,.6); }
   * { margin:0; padding:0; box-sizing:border-box; }
   body {
-    width:960px; padding:44px;
-    font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;
-    color:var(--ink); position:relative;
-    background:linear-gradient(135deg,#ffe0ec,#e8dcff 50%,#d9f0ff);
+    width: 640px; font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;
+    color:#3a3f5c; background:linear-gradient(180deg,#6ba8e8,#8fd0f0 22%,#b8e8f5 60%,#d9f5f8 100%);
+    padding-bottom:20px; position:relative;
   }
-  {{ if bgUrl }}
-  body::before { content:""; position:fixed; inset:0; background-image:url("{{ bgUrl }}"); background-position:center; background-size:cover; z-index:-3; }
-  {{ /if }}
-  body::after { content:""; position:fixed; inset:0; background:linear-gradient(135deg,rgba(255,224,236,.6),rgba(232,220,255,.55),rgba(217,240,255,.6)); backdrop-filter:blur(18px); z-index:-2; }
-  .hero {
-    border:1px solid rgba(255,255,255,.85); border-radius:24px;
-    background:linear-gradient(115deg,rgba(255,255,255,.75),rgba(255,255,255,.3));
-    box-shadow:0 18px 44px rgba(101,93,153,.16),inset 0 1px 0 #fff;
-    backdrop-filter:blur(24px); padding:20px 28px; margin-bottom:18px;
-  }
-  .hero h1 { font-size:26px; color:#e65100; }
-  .hero .meta { font-size:13px; color:var(--ink-soft); margin-top:5px; }
-  .panel {
-    border:1px solid rgba(255,255,255,.8); border-radius:20px;
-    background:rgba(255,255,255,.72); box-shadow:0 14px 36px rgba(93,103,151,.12),inset 0 1px 0 #fff;
-    backdrop-filter:blur(20px); padding:14px 20px;
-  }
-  .row { display:flex; align-items:center; gap:14px; padding:12px 8px; border-bottom:1px dashed rgba(180,170,200,.3); }
-  .row:last-child { border-bottom:none; }
-  .rank { width:30px; font-weight:800; color:#ff7043; text-align:center; flex-shrink:0; }
-  .favatar { width:38px; height:38px; border-radius:50%; object-fit:cover; border:2px solid #fff; flex-shrink:0; background:#ffd54f; }
-  .name { flex:1; font-size:18px; font-weight:600; }
-  .score { font-size:15px; color:var(--ink-soft); }
-  .foot { text-align:center; color:rgba(74,63,107,.45); font-size:12px; margin-top:16px; }
+  .top-glow { position:absolute; top:0; left:0; right:0; height:120px; opacity:.5; background:url("{{_res_path}}gok/purple-top.60e55779.png") no-repeat center top/100%; pointer-events:none; }
+  .hd { position:relative; text-align:center; color:#fff; font-size:22px; font-weight:800; padding:18px 0 14px; text-shadow:0 2px 6px rgba(40,90,160,.5); }
+  .tabs { display:flex; gap:8px; margin:0 18px 14px; }
+  .tab { flex:1; text-align:center; font-size:16px; font-weight:800; padding:9px 0; border-radius:12px; background:rgba(255,255,255,.55); color:#5a6b9c; }
+  .tab.on { background:linear-gradient(90deg,#7de0c0,#5cc8e8); color:#fff; box-shadow:0 4px 12px rgba(90,200,180,.4); }
+  .panel { margin:0 18px 14px; background:rgba(255,255,255,.92); border-radius:18px; padding:16px 18px; box-shadow:0 6px 16px rgba(40,90,160,.12); }
+  .panel h2 { font-size:17px; color:#3a3f5c; margin-bottom:6px; border-left:5px solid #5cc8e8; padding-left:10px; }
+  .panel .sub { font-size:12px; color:#9aa5bd; margin:0 0 10px 15px; }
+  .hr { display:flex; align-items:center; gap:12px; padding:10px 6px; border-bottom:1px solid #eef3fa; font-size:14px; }
+  .hr:last-child{border-bottom:none}
+  .hr .rk { width:30px; text-align:center; font-weight:900; color:#ff8a65; }
+  .hr .rk.top { color:#f5a623; }
+  .hr .av { width:40px; height:40px; border-radius:50%; object-fit:cover; background:#ffe082; border:2px solid #fff; box-shadow:0 2px 6px rgba(0,0,0,.1); }
+  .hr .nm { flex:1; font-weight:700; font-size:15px; }
+  .hr .lv { color:#5a6b9c; font-weight:600; }
+  .hr .st { color:#9aa5bd; font-size:13px; }
+  .invite { margin:0 18px 14px; text-align:center; background:linear-gradient(90deg,#ffe082,#ffca28); color:#7a4a00; font-weight:900; font-size:18px; padding:14px; border-radius:14px; box-shadow:0 4px 12px rgba(255,200,0,.3); }
+  .foot { text-align:center; color:rgba(255,255,255,.85); font-size:12px; text-shadow:0 1px 3px rgba(0,0,0,.2); }
 </style>
 </head>
 <body>
-  <div class="hero">
-    <h1>蛋仔派对 · 好友榜</h1>
-    <div class="meta">共 {{ (list && list.length) || 0 }} 位好友　|　赛季段位排行</div>
-  </div>
+  <div class="top-glow"></div>
+  <div class="hd">蛋仔派对大神战绩工具</div>
+  <div class="tabs"><div class="tab">赛季数据</div><div class="tab on">好友数据</div><div class="tab">数据周报</div></div>
   <div class="panel">
-    {{ each list f index }}
-    <div class="row">
-      <div class="rank">{{ index + 1 }}</div>
-      {{ if f.role_img_url }}<img class="favatar" src="{{ f.role_img_url }}" onerror="this.style.visibility='hidden'">{{ else }}<div class="favatar"></div>{{ /if }}
-      <div class="name">{{ f.role_name || f.role_id }}</div>
-      <div class="score">段位 {{ f.pvp_level ?? '-' }} · 分 {{ f.pvp_level_score ?? '-' }}</div>
+    <h2>好友统计</h2><div class="sub">近7日数据</div>
+    {{ each list fr }}
+    <div class="hr">
+      <span class="rk {{ fr.index<=3 ? "top" : "" }}">{{ fr.index }}</span>
+      {{ if fr.role_img_url }}<img class="av" src="{{ fr.role_img_url }}" onerror="this.style.visibility='hidden'">{{ else }}<div class="av"></div>{{ /if }}
+      <span class="nm">{{ fr.role_name || fr.role_id }}</span>
+      <span class="lv">段位 {{ fr.pvp_level ?? '-' }}</span>
+      <span class="st">场次 {{ fr.party_num ?? '-' }} · 夺冠 {{ fr.champion_num ?? '-' }}</span>
     </div>
     {{ /each }}
-    {{ if !list || !list.length }}<div class="row"><div class="name">暂无好友数据</div></div>{{ /if }}
+    {{ if !list || !list.length }}<div class="hr"><span class="nm">暂无好友数据</span></div>{{ /if }}
   </div>
-  <div class="foot">#蛋仔好友 · NetEase-Plugin · 作者 huli</div>
+  <div class="invite">邀请更多好友进榜</div>
+  <div class="foot">仅供参考，具体请以游戏内为准 · NetEase-Plugin</div>
 </body>
 </html>

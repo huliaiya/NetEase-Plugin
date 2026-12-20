@@ -109,8 +109,11 @@ export class NetEaseStats extends plugin {
     }
   }
 
-  season (e) { return this.query(e, 'role', '蛋仔派对赛季战绩', roleView, 'stats/index', d => ({ d, maxTrend: maxTrend(d) })) }
+  season (e) { return this.query(e, 'role', '蛋仔派对赛季战绩', roleView, 'stats/index', d => ({
+    d: { ...d, party_review: (d?.party_review || []).slice(0, 6), friend_rank: (d?.friend_rank || []).slice(0, 6) },
+    maxTrend: maxTrend(d)
+  })) }
   // 周报和好友的数据都来自 role/detail（role 接口），week/friend 接口无有效数据
-  weekly (e) { return this.query(e, 'role', '蛋仔派对周报', weekView, 'stats/weekly', d => ({ rows: weekView(d) })) }
-  friends (e) { return this.query(e, 'role', '蛋仔派对好友', friendView, 'stats/friends', d => ({ list: d?.friend_rank || [] })) }
+  weekly (e) { return this.query(e, 'role', '蛋仔派对周报', weekView, 'stats/weekly', d => ({ rows: [['派对次数', d?.party_num ?? '-'], ['夺冠次数', d?.champion_num ?? '-'], ['终局次数', d?.endgame_num ?? '-']] })) }
+  friends (e) { return this.query(e, 'role', '蛋仔派对好友', friendView, 'stats/friends', d => ({ list: (d?.friend_rank || []).slice(0, 10) })) }
 }

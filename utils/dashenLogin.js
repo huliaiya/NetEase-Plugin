@@ -14,7 +14,18 @@ function cookieHeader (jar) {
   return Object.entries(jar).map(([k, v]) => `${k}=${v}`).join('; ')
 }
 
-function absorbCookies (jar, cookies) {
+function parseCookieExpiry (line) {
+  const m = /;\s*max-age=(\d+)/i.exec(line)
+  if (m) return Date.now() + Number(m[1]) * 1000
+  const e = /;\s*expires=([^;]+)/i.exec(line)
+  if (e) {
+    const t = Date.parse(e[1])
+    if (Number.isFinite(t)) return t
+  }
+  return 0
+}
+
+function absorbCookies (jar, cookies, meta) {
   for (const line of (cookies || [])) {
     const [kv] = line.split(';')
     const eq = kv.indexOf('=')
@@ -23,6 +34,8 @@ function absorbCookies (jar, cookies) {
     const v = kv.slice(eq + 1).trim()
     if (!v || /Expires=Thu, 01 Jan 1970/i.test(line)) delete jar[k]
     else jar[k] = v
+    const exp = parseCookieExpiry(line)
+    if (exp && meta && exp > (meta.expiresAt || 0)) meta.expiresAt = exp
   }
 }
 
@@ -92,6 +105,7 @@ class DashenLogin {
    */
   async finish (uuid) {
     const jar = {}
+    const meta = { expiresAt: 0 }
     const common = { referer: 'https://ds.163.com/', 'user-agent': UA }
 
     // 1. 授权确认（newQrCode=1 不能少，否则 Cookie 全空）
@@ -107,7 +121,7 @@ class DashenLogin {
 
     // 2. 换登录 Cookie
     const sc = await fetch(`${QR_BASE}/qrcodeSetCookie?product=${PRODUCT}&uuid=${uuid}&url=${encodeURIComponent('https://ds.163.com')}&url2=${encodeURIComponent('https://ds.163.com')}`, { headers: common })
-    absorbCookies(jar, sc.headers.getSetCookie?.() || [])
+    absorbCookies(jar, sc.headers.getSetCookie?.() || [], meta)
 
     // 3. web 登录，拿 uid
     const login = await fetch(`${INF_BASE}/v1/web/base/login`, {
@@ -115,7 +129,7 @@ class DashenLogin {
       headers: { ...common, 'content-type': 'application/json', origin: 'https://ds.163.com', cookie: cookieHeader(jar) },
       body: '{}'
     })
-    absorbCookies(jar, login.headers.getSetCookie?.() || [])
+    absorbCookies(jar, login.headers.getSetCookie?.() || [], meta)
     const loginJson = await login.json().catch(() => ({}))
     const uid = loginJson?.result?.user?.uid
     if (!uid) throw new Error(`web 登录失败: ${JSON.stringify(loginJson).slice(0, 160)}`)
@@ -154,6 +168,7 @@ class DashenLogin {
       glUid: uid,
       dts: repJson.result.day,
       cookie: cookieHeader(jar),
+      cookieExpiresAt: meta.expiresAt || 0,
       roles
     }
   }

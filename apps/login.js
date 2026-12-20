@@ -138,7 +138,8 @@ export class NetEaseLogin extends plugin {
         dts: cred.dts,
         glUid: cred.glUid,
         cookie: cred.cookie,
-        loginAt: Date.now()
+        loginAt: Date.now(),
+        expiresAt: cred.cookieExpiresAt || 0
       })
 
       // 自动绑定账号下所有游戏角色
@@ -194,6 +195,25 @@ export class NetEaseLogin extends plugin {
     const logged = Boolean(creds?.reportToken || (c.reportToken && c.dts))
     const list = authStore.listBindings(qq)
     const games = [...new Set(list.map(b => b.game).filter(Boolean))].join('、')
-    return this.reply(`登录状态：${logged ? '已登录' : '未登录'}\n已绑定角色：${list.length} 个${games ? `（${games}）` : ''}\n扫码会话：${sessions.size} 个进行中`)
+    const lines = [`登录状态：${logged ? '已登录' : '未登录'}`]
+    const dayMs = 24 * 60 * 60 * 1000
+    const fmt = (ts, withTime) => new Intl.DateTimeFormat('zh-CN', withTime
+      ? { timeZone: 'Asia/Shanghai', dateStyle: 'short', timeStyle: 'short' }
+      : { timeZone: 'Asia/Shanghai' }).format(new Date(ts))
+    if (creds?.loginAt) {
+      const days = Math.max(0, Math.floor((Date.now() - creds.loginAt) / dayMs))
+      lines.push(`登录时间：${fmt(creds.loginAt)}（已登录 ${days} 天）`)
+    }
+    if (creds?.expiresAt) {
+      const remain = Math.ceil((creds.expiresAt - Date.now()) / dayMs)
+      lines.push(remain > 0
+        ? `过期天数：还剩约 ${remain} 天（${fmt(creds.expiresAt, true)} 过期）`
+        : `过期天数：已过期（${fmt(creds.expiresAt, true)}），请重新 #网易登录`)
+    } else if (logged) {
+      lines.push('过期天数：未知（重新 #网易登录 扫码后可读取 cookie 过期时间）')
+    }
+    lines.push(`已绑定角色：${list.length} 个${games ? `（${games}）` : ''}`)
+    lines.push(`扫码会话：${sessions.size} 个进行中`)
+    return this.reply(lines.join('\n'))
   }
 }

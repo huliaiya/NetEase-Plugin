@@ -1,4 +1,4 @@
-import { Config, PluginName } from '#components'
+import { Config } from '#components'
 
 // 锅巴面板里要打码的敏感字段（用 InputPassword，且快照时返回掩码）
 const SECRET_FIELDS = ['cookie', 'reportToken', 'glToken', 'glUid', 'glDeviceId']
@@ -14,13 +14,18 @@ function snapshot () {
   const cfg = Config.get('config') || {}
   const dashen = { ...(cfg.dashen || {}) }
   for (const key of SECRET_FIELDS) dashen[key] = mask(dashen[key])
-  return { config: cfg, dashen }
+  return { config: { ...cfg, dashen }, dashen }
 }
 
-export function supportGuoba () {
-  const cfg = Config.get('config') || {}
-  const dashen = cfg.dashen || {}
+const numberField = (field, label, extra = {}) => ({
+  field,
+  label,
+  component: 'InputNumber',
+  componentProps: extra.props || {},
+  ...(extra.help ? { bottomHelpMessage: extra.help } : {})
+})
 
+export function supportGuoba () {
   return {
     pluginInfo: {
       name: '网易游戏插件',
@@ -60,13 +65,35 @@ export function supportGuoba () {
           component: 'InputNumber',
           componentProps: { min: 0 }
         },
+
+        { component: 'SOFT_GROUP_BEGIN', label: '显示与条数' },
+        numberField('config.trendMaxPoints', '段位趋势点数上限', {
+          props: { min: 2, max: 14, step: 1 },
+          help: '段位趋势最多显示最近几个段位点，超过从最早的低段位开始丢。'
+        }),
+        numberField('config.reviewLimit', '派对回顾条数', { props: { min: 1, max: 30, step: 1 } }),
+        numberField('config.rankLimit', '好友段位排名条数', { props: { min: 1, max: 30, step: 1 } }),
+        numberField('config.matchLimit', '好友赛况条数', { props: { min: 1, max: 20, step: 1 } }),
+        numberField('config.friendListHeight', '好友列表可视高度(px)', {
+          props: { min: 160, max: 2000, step: 88 },
+          help: '好友数据图三块列表的高度；512 = 6 行（每行 72px + 间距 16px）。'
+        }),
+        numberField('config.rechargeCacheMinutes', '充值活动截图缓存(分钟)', {
+          props: { min: 0, max: 1440, step: 1 },
+          help: '#蛋仔充值活动 截图结果缓存多久，0 = 每次重新截图。'
+        }),
         {
-          component: 'SOFT_GROUP_BEGIN',
-          label: '登录凭据'
+          field: 'config.randomBg',
+          label: '随机背景图',
+          bottomHelpMessage: '战绩图 / 帮助图使用随机背景图；关闭则用默认渐变背景。',
+          component: 'Switch',
+          componentProps: {}
         },
+
+        { component: 'SOFT_GROUP_BEGIN', label: '登录凭据' },
         {
           component: 'Divider',
-          label: '推荐用 #网易登录 登录，下面会自动填。手动填仅备用。'
+          label: '推荐用 #网易登录 扫码登录，下面会自动填。手动填仅备用。'
         },
         {
           field: 'dashen.reportToken',
@@ -91,9 +118,13 @@ export function supportGuoba () {
           component: 'InputPassword'
         },
         {
-          component: 'SOFT_GROUP_BEGIN',
-          label: '高级'
+          field: 'dashen.glToken',
+          label: 'gl-token',
+          bottomHelpMessage: '登录态会话 token（app 登录后请求头里的 gl-token）。',
+          component: 'InputPassword'
         },
+
+        { component: 'SOFT_GROUP_BEGIN', label: '高级' },
         {
           field: 'dashen.glVersion',
           label: '客户端版本',
@@ -121,14 +152,21 @@ export function supportGuoba () {
       getConfigData () {
         return snapshot()
       },
-      setConfigData (data, { Result }) {
+      setConfigData (data, { Result } = {}) {
+        const numeric = new Set(['cacheMinutes', 'defaultIndex', 'trendMaxPoints', 'reviewLimit', 'rankLimit', 'matchLimit', 'friendListHeight', 'rechargeCacheMinutes'])
         for (const [key, value] of Object.entries(data || {})) {
           // 掩码值 = 用户没改，跳过不写
           if (typeof value === 'string' && value.includes('...')) continue
-          const [group, field] = key.split('.')
+          const [group, ...rest] = key.split('.')
+          const field = rest.join('.')
           if (!field) continue
-          if (group === 'config') Config.modify('config', field, value)
-          else if (group === 'dashen') Config.modify('config', `dashen.${field}`, value)
+          if (group === 'config') {
+            if (field === 'randomBg') value = value === true || value === 'true' || value === 1 || value === '1'
+            else if (numeric.has(field)) value = Math.max(0, Number(value) || 0)
+            Config.modify('config', field, value)
+          } else if (group === 'dashen') {
+            Config.modify('config', `dashen.${field}`, value)
+          }
         }
         return Result?.ok?.({}, '已保存') ?? {}
       }

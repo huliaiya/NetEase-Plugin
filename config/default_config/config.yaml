@@ -25,5 +25,19 @@ defaultIndex: 0
 # 数据缓存分钟数，避免频繁打接口
 cacheMinutes: 10
 
-# 出图
-renderBackground: ''
+# 段位趋势最多显示最近几个段位点（超出从最早的低段位开始丢）
+trendMaxPoints: 5
+
+# 战绩图：派对回顾 / 好友段位排名 各显示几条
+reviewLimit: 6
+rankLimit: 6
+
+# 好友数据图：好友赛况条数；三块列表可视高度像素（512 = 6 行，每行 72 + 间距 16）
+matchLimit: 10
+friendListHeight: 512
+
+# #蛋仔充值活动 截图缓存分钟（0 = 不缓存）
+rechargeCacheMinutes: 10
+
+# 战绩图 / 帮助图使用随机背景图
+randomBg: true

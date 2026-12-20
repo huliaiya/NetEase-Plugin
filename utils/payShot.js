@@ -1,9 +1,9 @@
 import puppeteer from 'puppeteer'
+import Config from '#components/Config.js'
 
 // 大神充值中心 → 蛋仔派对充值助手活动页（umi 单页应用，需要真浏览器跑 JS）
 const PAGE_URL = 'https://pay.ds.163.com/activity/u5'
 const UA = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36'
-const CACHE_MS = 10 * 60 * 1000
 
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 
@@ -24,7 +24,9 @@ async function getBrowser () {
 
 export async function shotRecharge () {
   const cache = (globalThis.__gokPayShot ||= { buf: null, at: 0 })
-  if (cache.buf && Date.now() - cache.at < CACHE_MS) return cache.buf
+  const mins = Number(Config.get('config', 'rechargeCacheMinutes', 10))
+  const ttl = (Number.isFinite(mins) ? Math.max(0, mins) : 10) * 60 * 1000
+  if (cache.buf && ttl > 0 && Date.now() - cache.at < ttl) return cache.buf
 
   const browser = await getBrowser()
   const page = await browser.newPage()

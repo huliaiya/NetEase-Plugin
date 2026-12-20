@@ -38,7 +38,7 @@
   .c-frame__time { color:rgba(76,95,128,.5); font-size:24px; margin-top:4px; }
   .c-stat__center { align-items:center; display:flex; justify-content:center; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; word-break:break-all; }
   .c-stat__header { background:url("{{_res_path}}gok/friend-stat-header.png") no-repeat 50%/100%; color:#5e7191; display:flex; font-size:20px; font-weight:500; height:56px; margin:10px auto 16px; width:686px; }
-  .c-stat__content { color:#2f3346; max-height:512px; overflow:hidden; padding:0 12px; }
+  .c-stat__content { color:#2f3346; max-height:{{ listHeight || 512 }}px; overflow:hidden; padding:0 12px; }
   .c-stat__row { background:url("{{_res_path}}gok/friend-stat-row.png") no-repeat 50%/100%; display:flex; font-size:24px; height:72px; margin-bottom:16px; width:686px; }
   .c-stat__row:first-of-type { background:url("{{_res_path}}gok/friend-stat-row1.png") no-repeat 50%/100%; }
   .c-stat__row:nth-of-type(2) { background:url("{{_res_path}}gok/friend-stat-row2.png") no-repeat 50%/100%; }
@@ -61,7 +61,7 @@
   .p-content__view-btn { align-items:center; background:url("{{_res_path}}gok/invite-btn.png") no-repeat 50%/100%; border-radius:40px; box-shadow:0 0 0 4px #fff; color:#2e2928; display:flex; font-size:36px; height:80px; justify-content:center; margin:40px auto; width:686px; }
   .c-match__center { align-items:center; display:flex; justify-content:center; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; word-break:break-all; }
   .c-match__header { background:url("{{_res_path}}gok/friend-match-header.png") no-repeat 50%/100%; color:#5e7191; display:flex; font-size:20px; font-weight:500; height:56px; margin:10px auto 16px; width:686px; }
-  .c-match__content { max-height:512px; overflow:hidden; padding:0 12px; }
+  .c-match__content { max-height:{{ listHeight || 512 }}px; overflow:hidden; padding:0 12px; }
   .c-match__row { background:url("{{_res_path}}gok/friend-match-row.png") no-repeat 50%/100%; display:flex; font-size:24px; height:72px; margin-bottom:16px; width:686px; }
   .c-match__row:last-of-type { margin-bottom:0; }
   .c-match__row--single { background-image:url("{{_res_path}}gok/friend-match-row-single.png"); }
@@ -77,7 +77,7 @@
   .c-friends__center, .c-friends__left { align-items:center; display:flex; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; word-break:break-all; }
   .c-friends__left { justify-content:flex-start; padding:0 30px; }
   .c-friends__header { background:url("{{_res_path}}gok/friend-tab-header.png") no-repeat 50%/100%; color:#5e7191; display:flex; font-size:20px; font-weight:500; height:56px; margin:10px auto 16px; width:686px; }
-  .c-friends__content { max-height:512px; overflow:hidden; padding:0 12px; }
+  .c-friends__content { max-height:{{ listHeight || 512 }}px; overflow:hidden; padding:0 12px; }
   .c-friends__row { background:url("{{_res_path}}gok/friend-tab-row.png") no-repeat 50%/100%; display:flex; font-size:24px; height:72px; margin-bottom:16px; width:686px; }
   .c-friends__row:first-of-type { background:url("{{_res_path}}gok/friend-tab-row1.png") no-repeat 50%/100%; }
   .c-friends__row:nth-of-type(2) { background:url("{{_res_path}}gok/friend-tab-row2.png") no-repeat 50%/100%; }

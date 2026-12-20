@@ -3,77 +3,117 @@
 <head>
 <meta charset="utf-8">
 <style>
+  :root {
+    --glass: rgba(255, 255, 255, .62);
+    --glass-strong: rgba(255, 255, 255, .78);
+    --ink: #4a3f6b;
+    --ink-soft: rgba(74, 63, 107, .62);
+    --accent: #ff8a65;
+    --accent2: #ffb74d;
+  }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
-    width: 760px;
-    min-height: 560px;
-    padding: 40px 44px;
+    width: 820px;
+    padding: 36px;
     font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
-    color: #333;
+    color: var(--ink);
     position: relative;
-    background: linear-gradient(135deg, #fff8e1 0%, #fce4ec 100%);
+    background: linear-gradient(135deg, #ffe0ec 0%, #e8dcff 50%, #d9f0ff 100%);
   }
+  /* 随机背景：不落盘的 base64 data URI */
   {{ if bgUrl }}
   body::before {
     content: "";
-    position: fixed;
-    inset: 0;
+    position: fixed; inset: 0;
     background-image: url("{{ bgUrl }}");
-    background-position: center;
-    background-size: cover;
-    z-index: -2;
-  }
-  body::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    background: rgba(255, 253, 248, .82);
-    backdrop-filter: blur(6px);
-    z-index: -1;
+    background-position: center; background-size: cover;
+    z-index: -3;
   }
   {{ /if }}
-  .card {
-    background: rgba(255, 255, 255, .88);
-    border-radius: 20px;
-    padding: 34px 38px;
-    box-shadow: 0 8px 30px rgba(0,0,0,.12);
+  body::after {
+    content: "";
+    position: fixed; inset: 0;
+    background: linear-gradient(135deg, rgba(255,224,236,.55), rgba(232,220,255,.5), rgba(217,240,255,.55));
+    backdrop-filter: blur(18px);
+    z-index: -2;
   }
-  .header { display: flex; align-items: center; gap: 16px; margin-bottom: 8px; }
+
+  /* 顶部 hero */
+  .hero {
+    position: relative;
+    border: 1px solid rgba(255,255,255,.85);
+    border-radius: 28px;
+    background: linear-gradient(115deg, rgba(255,255,255,.72), rgba(255,255,255,.28));
+    box-shadow: 0 22px 55px rgba(101,93,153,.18), inset 0 1px 0 #fff;
+    backdrop-filter: blur(24px);
+    padding: 32px 38px;
+    margin-bottom: 24px;
+    display: flex; align-items: center; gap: 22px;
+    overflow: hidden;
+  }
+  .hero-orbit {
+    position: absolute; border-radius: 50%;
+    border: 1px solid rgba(255,255,255,.5);
+    pointer-events: none;
+  }
+  .orbit-one { width: 220px; height: 220px; right: -40px; top: -80px; background: radial-gradient(circle, rgba(255,183,77,.25), transparent 70%); }
+  .orbit-two { width: 150px; height: 150px; right: 60px; bottom: -90px; background: radial-gradient(circle, rgba(255,138,101,.25), transparent 70%); }
   .logo {
-    width: 58px; height: 58px; border-radius: 50%;
-    background: linear-gradient(135deg, #ffca28, #ff7043);
+    width: 72px; height: 72px; border-radius: 50%; flex-shrink: 0;
+    background: linear-gradient(135deg, #ffd54f, #ff7043);
+    border: 2px solid rgba(255,255,255,.9);
+    box-shadow: 0 12px 28px rgba(255,112,67,.35), inset 0 2px 6px rgba(255,255,255,.7);
     display: flex; align-items: center; justify-content: center;
-    font-size: 30px;
+    font-size: 38px;
   }
-  h1 { font-size: 30px; color: #e65100; }
-  .sub { color: #888; font-size: 14px; margin: 4px 0 26px; }
-  .group { margin-bottom: 22px; }
+  .hero h1 { font-size: 32px; color: #e65100; text-shadow: 0 3px 12px rgba(255,183,77,.3); }
+  .hero .sub { font-size: 14px; color: var(--ink-soft); margin-top: 6px; }
+
+  /* 分组卡片：玻璃拟态网格 */
+  .groups { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .group {
+    border: 1px solid rgba(255,255,255,.8);
+    border-radius: 22px;
+    background: var(--glass);
+    box-shadow: 0 14px 38px rgba(93,103,151,.12), inset 0 1px 0 #fff;
+    backdrop-filter: blur(20px);
+    padding: 20px 22px;
+  }
   .group-title {
     font-size: 15px; font-weight: 700; color: #fff;
-    background: linear-gradient(90deg, #ffb74d, #ff8a65);
     display: inline-block; padding: 5px 16px; border-radius: 20px;
-    margin-bottom: 12px;
+    margin-bottom: 14px;
+    background: linear-gradient(90deg, #ffb74d, #ff8a65);
+    box-shadow: 0 6px 16px rgba(255,138,101,.3);
   }
   .row {
     display: flex; justify-content: space-between; align-items: center;
-    padding: 9px 4px; border-bottom: 1px dashed #e8e0d8;
+    padding: 9px 10px; margin-bottom: 6px;
+    border: 1px solid rgba(255,255,255,.7);
+    border-radius: 12px;
+    background: rgba(255,255,255,.45);
+    backdrop-filter: blur(12px);
   }
   .cmd {
-    font-family: Consolas, monospace; font-size: 15px;
+    font-family: Consolas, monospace; font-size: 14px;
     color: #d84315; font-weight: 600;
   }
-  .desc { font-size: 14px; color: #666; }
-  .foot { text-align: center; color: #aaa; font-size: 12px; margin-top: 24px; }
+  .desc { font-size: 13px; color: var(--ink-soft); }
+  .foot { text-align: center; color: rgba(74,63,107,.45); font-size: 12px; margin-top: 22px; }
 </style>
 </head>
 <body>
-  <div class="card">
-    <div class="header">
-      <div class="logo">🥚</div>
+  <div class="hero">
+    <div class="hero-orbit orbit-one"></div>
+    <div class="hero-orbit orbit-two"></div>
+    <div class="logo">🥚</div>
+    <div>
       <h1>网易游戏插件</h1>
+      <div class="sub">网易大神战绩 · 赛季 · 周报 · 好友　|　作者 huli</div>
     </div>
-    <div class="sub">通过网易大神查询战绩 · 赛季 · 周报 · 好友　|　作者 huli</div>
+  </div>
 
+  <div class="groups">
     {{ each groups group }}
     <div class="group">
       <div class="group-title">{{ group.title }}</div>
@@ -85,8 +125,8 @@
       {{ /each }}
     </div>
     {{ /each }}
-
-    <div class="foot">#网易帮助 · NetEase-Plugin</div>
   </div>
+
+  <div class="foot">#网易帮助 · NetEase-Plugin</div>
 </body>
 </html>

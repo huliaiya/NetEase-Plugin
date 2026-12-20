@@ -90,12 +90,13 @@ frida -U -f com.netease.godlikelite -l tools/hook_token.js --no-pause
 
 ## 扫码登录（网页协议，已完整跑通并实测闭环）
 
-扫码走网易**网页协议**（`ds.163.com`），不用抓包、不用 root、不用手填 token。指令：
+扫码走网易**网页协议**（`ds.163.com`），不用抓包、不用 root、不用手填 token。
+发 `#网易扫码` 出二维码后，机器人**每 3 秒自动轮询**，扫码确认后自动完成登录，
+并**自动拉取账号下绑定的所有游戏角色**（蛋仔派对、光遇等）完成绑定，不用手动绑。
 
 ```
-#网易扫码         生成二维码（机器人发图）
-#网易扫码确认     扫码并点确认后发这条
-#网易登录状态     查看已填凭据
+#网易扫码         生成二维码，之后自动轮询+自动绑定角色
+#网易登录状态     查看登录与绑定状态
 ```
 
 完整链路（2026-12-20 实测跑通，拿到真实战绩数据）：
@@ -109,6 +110,7 @@ frida -U -f com.netease.godlikelite -l tools/hook_token.js --no-pause
 5. GET  q.reg.163.com/qrcode/qrcodeSetCookie?..                    → URS 登录 Cookie
 6. POST inf.ds.163.com/v1/web/base/login                           → uid + ds 会话 Cookie
 7. POST inf.ds.163.com/v1/web/game/report/getReportToken           → 战绩 token + dts
+8. POST inf.ds.163.com/v1/web/role-list-query/getBindList           → 绑定的所有游戏角色
 ```
 
 第 7 步签名算法（从网页 JS 逆出）：
@@ -118,10 +120,9 @@ GL-CheckSum = SHA1( JSON.stringify(body) + GL-X-XSRF-TOKEN ).hex
 ```
 
 实测第 7 步返回的 token 与抓包里的战绩 token 完全一致，且能直接查 a19 战绩接口拿到完整数据。
-扫码成功后自动保存 `reportToken`/`dts`/`cookie`，`api.js` 优先用它们，无需 App 的 `gl-token`。
+扫码成功后自动保存 `reportToken`/`dts`/`cookie`，并把第 8 步拿到的角色（appKey/roleId/区服/昵称）自动写进绑定表。
 
-> 注意：网页换 token 用的是账号 uid，查战绩用的是游戏角色 ID（`#绑定网易 <角色ID>` 单独填），
-> 但换出的 token 通用，两者不冲突。
+> 换 token 用的是账号 uid，查战绩用的是游戏角色 ID，两者不冲突；登录态在时角色列表一并拉全。
 
 ## 已破解的接口链路（2026-12-20 抓包实证）
 

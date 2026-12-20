@@ -1,9 +1,22 @@
 import dashenLogin from '../utils/dashenLogin.js'
 import Config from '#components/Config.js'
+import { PluginData } from '#components'
+import authStore from '../utils/authStore.js'
+import fs from 'node:fs'
+import path from 'node:path'
 
-// 进行中的扫码会话：QQ → { uuid, startedAt }。锚 globalThis 防热重载丢失。
+// 进行中的扫码会话与轮询定时器，锚 globalThis 防热重载丢失
 const sessions = (globalThis.__gokLoginSessions ||= new Map())
+const timers = (globalThis.__gokLoginTimers ||= new Map())
 const QR_TTL = 3 * 60 * 1000
+const POLL_MS = 3000
+const QR_FILE = path.join(PluginData, 'login_qr.png')
+
+function clearSession (qq) {
+  clearInterval(timers.get(qq))
+  timers.delete(qq)
+  sessions.delete(qq)
+}
 
 export class NetEaseLogin extends plugin {
   constructor () {
@@ -14,53 +27,100 @@ export class NetEaseLogin extends plugin {
       priority: 90,
       rule: [
         { reg: '^#网易扫码$', fnc: 'start' },
-        { reg: '^#网易扫码确认$', fnc: 'confirm' },
         { reg: '^#网易登录状态$', fnc: 'status' }
       ]
     })
   }
 
   async start (e) {
+    const qq = String(e.user_id)
     try {
       const { uuid, qrUrl } = await dashenLogin.createQrcode()
-      sessions.set(String(e.user_id), { uuid, startedAt: Date.now() })
+      clearSession(qq)
+      sessions.set(qq, { uuid, startedAt: Date.now(), e })
+
+      // 二维码存文件，用 segment.image 发送（比直接发 Buffer 兼容）
       const img = await dashenLogin.qrcodeImage(uuid)
-      await this.reply(`扫码登录：用大神 App 扫下面的二维码并确认。\n二维码 3 分钟有效，扫完发 #网易扫码确认。\n（图没出来就打开：${qrUrl}）`)
-      await this.reply([img])
+      fs.mkdirSync(PluginData, { recursive: true })
+      fs.writeFileSync(QR_FILE, img)
+      await this.reply('扫码登录：用大神 App 扫下面的二维码。\n扫完点确认，我会自动检测登录，不用再发指令。')
+      if (typeof segment !== 'undefined') {
+        await e.reply(segment.image(QR_FILE))
+      } else {
+        await e.reply(`[CQ:image,file=${QR_FILE}]`)
+      }
+      // 兜底：图片发不出来时给链接
+      await this.reply(`图片没显示？打开这个链接扫码：${qrUrl}`)
+
+      // 自动轮询，不再需要手动确认
+      this.startPolling(qq, e)
     } catch (err) {
+      clearSession(qq)
       return this.reply(`生成二维码失败：${err.message}`)
     }
   }
 
-  async confirm (e) {
-    const s = sessions.get(String(e.user_id))
-    if (!s || Date.now() - s.startedAt > QR_TTL) {
-      sessions.delete(String(e.user_id))
-      return this.reply('没有有效的扫码会话，先发 #网易扫码 获取二维码。')
-    }
-    try {
-      const state = await dashenLogin.poll(s.uuid)
-      if (state === 'waiting') return this.reply('还没检测到扫码，确认手机已扫码并点了"确认登录"，稍后再发 #网易扫码确认。')
-      if (state === 'expired') {
-        sessions.delete(String(e.user_id))
-        return this.reply('二维码已过期，重新发 #网易扫码。')
+  startPolling (qq, e) {
+    clearInterval(timers.get(qq))
+    const timer = setInterval(async () => {
+      const s = sessions.get(qq)
+      if (!s || Date.now() - s.startedAt > QR_TTL) {
+        clearSession(qq)
+        await e.reply('二维码已过期，重新发 #网易扫码。').catch(() => {})
+        return
       }
+      try {
+        const state = await dashenLogin.poll(s.uuid)
+        if (state !== 'confirmed') return
+        // 扫码确认，立即完成登录
+        clearInterval(timer)
+        timers.delete(qq)
+        await this.finishLogin(qq, e, s.uuid)
+      } catch (err) {
+        globalThis.logger?.warn?.(`[网易扫码] 轮询失败：${err?.message || err}`)
+      }
+    }, POLL_MS)
+    timers.set(qq, timer)
+  }
 
-      const cred = await dashenLogin.finish(s.uuid)
-      sessions.delete(String(e.user_id))
+  async finishLogin (qq, e, uuid) {
+    try {
+      const cred = await dashenLogin.finish(uuid)
+      sessions.delete(qq)
+
+      // 保存登录凭据
       Config.modify('config', 'dashen.reportToken', cred.reportToken)
       Config.modify('config', 'dashen.dts', cred.dts)
       Config.modify('config', 'dashen.glUid', cred.glUid)
       Config.modify('config', 'dashen.cookie', cred.cookie)
-      return this.reply(`扫码登录成功！已自动保存登录凭据。\nuid: ${cred.glUid}\n数据日期: ${cred.dts}\n现在发 #绑定网易 <角色ID> 绑定角色，就能查战绩了。`)
+
+      // 自动绑定账号下所有游戏角色
+      let bound = 0
+      for (const role of (cred.roles || [])) {
+        authStore.addBinding(qq, {
+          roleId: role.roleId,
+          uid: '',
+          nickname: role.nick || role.game,
+          avatar: '',
+          game: role.game,
+          appKey: role.appKey,
+          server: role.server,
+          serverName: role.serverName
+        })
+        bound++
+      }
+
+      const roleLines = (cred.roles || []).map(r => `· ${r.game} ${r.nick || r.roleId}`).join('\n')
+      return this.reply(`扫码登录成功！已自动绑定 ${bound} 个游戏角色：\n${roleLines || '（没拉到角色，可手动 #绑定网易 <角色ID>）'}\n直接发 #网易战绩 查询。`)
     } catch (err) {
-      return this.reply(`登录失败：${err.message}`)
+      return this.reply(`登录完成失败：${err.message}`)
     }
   }
 
   status () {
     const c = Config.get('config', 'dashen', {}) || {}
-    const filled = ['glToken', 'glUid', 'cookie'].filter(k => c[k])
-    return this.reply(`登录配置：${filled.length ? filled.join(' / ') + ' 已填' : '均未配置'}\n扫码会话：${sessions.size} 个进行中`)
+    const filled = ['reportToken', 'glUid', 'cookie'].filter(k => c[k])
+    const list = authStore.listBindings(this.e.user_id)
+    return this.reply(`登录配置：${filled.length ? filled.join(' / ') + ' 已填' : '均未配置'}\n已绑定角色：${list.length} 个\n扫码会话：${sessions.size} 个进行中`)
   }
 }

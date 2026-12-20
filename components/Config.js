@@ -19,12 +19,23 @@ function merge (defaults, user) {
 }
 
 class Config {
+  constructor () {
+    this._cache = new Map()
+  }
+
   load (name) {
-    const def = readYamlFile(path.join(defaultDir, `${name}.yaml`), {})
+    const defFile = path.join(defaultDir, `${name}.yaml`)
     const userFile = path.join(userDir, `${name}.yaml`)
     ensureFile(userFile, {})
+    let stamp = ''
+    try { stamp = `${fs.statSync(defFile).mtimeMs}:${fs.statSync(userFile).mtimeMs}` } catch {}
+    const hit = this._cache.get(name)
+    if (hit && hit.stamp === stamp) return hit.data
+    const def = readYamlFile(defFile, {})
     const user = readYamlFile(userFile, {})
-    return merge(def, user)
+    const data = merge(def, user)
+    this._cache.set(name, { stamp, data })
+    return data
   }
 
   get (name, key, fallback) {
@@ -44,6 +55,7 @@ class Config {
     }
     node[parts.at(-1)] = value
     writeYamlFile(userFile, user)
+    this._cache.delete(name)
   }
 }
 

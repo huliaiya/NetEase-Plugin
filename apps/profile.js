@@ -1,5 +1,5 @@
 import authStore from '../utils/authStore.js'
-import { appPost } from '../utils/appApi.js'
+import { appPost, signerSession } from '../utils/appApi.js'
 
 const USER_DETAIL_URL = 'https://god.gameyw.netease.com/v1/app/user/userDetail'
 
@@ -26,7 +26,11 @@ export class NetEaseProfile extends plugin {
     try {
       const m = String(e.msg || '').match(/^#大神主页(?:\s*(\S+))?/)
       const creds = authStore.getCreds(e.user_id) || {}
-      const uid = m?.[1] || creds.glUid || ''
+      let uid = m?.[1] || creds.glUid || ''
+      if (!uid) {
+        const sess = await signerSession()
+        uid = sess?.uid || ''
+      }
       if (!uid) return this.reply('还没有大神账号信息，请先发 #网易登录 扫码。')
       const json = await appPost(USER_DETAIL_URL, { uid })
       if (json?.code !== 200 || !json.result?.user) {

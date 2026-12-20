@@ -8,13 +8,21 @@ const BIND_FILE = path.join(PluginData, 'Bindings.yaml')
 // 绑定表结构：
 // { [QQ号]: { list: [ { roleId, uid, nickname, avatar, game, appKey, server } ], current: 0, creds: {...} } }
 
+let cache = { stamp: '', data: null }
+
 function all () {
   ensureFile(BIND_FILE, {})
-  return readYamlFile(BIND_FILE, {})
+  let stamp = ''
+  try { stamp = String(fs.statSync(BIND_FILE).mtimeMs) } catch {}
+  if (cache.data && cache.stamp === stamp) return cache.data
+  const data = readYamlFile(BIND_FILE, {}) || {}
+  cache = { stamp, data }
+  return data
 }
 
 function save (data) {
   writeYamlFile(BIND_FILE, data)
+  cache = { stamp: '', data: null }
 }
 
 export function listBindings (qq) {

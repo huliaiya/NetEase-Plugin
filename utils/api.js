@@ -15,23 +15,6 @@ const BIGDATA_BASE = 'https://a19-v3-bigdata.gameyw.netease.com/a19-bigdata/apis
 
 function cfg () { return Config.get('config') || {} }
 
-function glHeaders () {
-  const c = cfg().dashen || {}
-  return {
-    'content-type': 'application/json',
-    'gl-nonce': String(crypto.randomBytes(8).readBigInt64BE()),
-    'gl-uid': c.glUid || '',
-    'gl-token': c.glToken || '',
-    'gl-version': c.glVersion || '4.28.0',
-    'gl-clienttype': c.glClientType || '50',
-    'gl-source': c.glSource || 'URS',
-    'gl-deviceid': c.glDeviceId || '',
-    'user-agent': 'Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36',
-    'x-requested-with': 'com.netease.gl',
-    origin: 'https://god.gameyw.netease.com'
-  }
-}
-
 /**
  * 第一步：用 GL 会话 token 换取战绩专用 token + dts(day)。
  * 第二步的 a19 大数据接口只认这个，不需要 GL 签名头。
@@ -88,7 +71,7 @@ async function currentSeason () {
   if (hit && Date.now() - hit.at < REPORT_TOKEN_TTL) return hit.data
   try {
     const res = await fetch(`${GOD_BASE}/v1/app/gameData/game-season-time/getByAppKey`, {
-      method: 'POST', headers: glHeaders(),
+      method: 'POST', headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ appKey: 'u5' }),
       signal: AbortSignal.timeout(15000)
     })

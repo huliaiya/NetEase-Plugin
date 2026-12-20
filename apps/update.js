@@ -25,27 +25,36 @@ async function updateFromZip () {
     const roots = fs.readdirSync(unzipDir).filter(n => n.startsWith('NetEase-Plugin-'))
     if (!roots.length) throw new Error('解压后找不到插件目录')
     const src = path.join(unzipDir, roots[0])
-    // 3. 覆盖代码文件（排除 data/ 和 config/config/ 用户数据）
-    const skipDirs = new Set(['data', 'config'])
+    // 3. 覆盖代码文件（排除 data/ 和 config/ 用户数据）
     let count = 0
-    const copyDir = (from, to) => {
+    const copyRec = (from, to) => {
       fs.mkdirSync(to, { recursive: true })
       for (const name of fs.readdirSync(from)) {
-        if (skipDirs.has(name) && from === src) continue
         const sf = path.join(from, name)
         const df = path.join(to, name)
-        const st = fs.statSync(sf)
-        if (st.isDirectory()) copyDir(sf, df)
+        if (fs.statSync(sf).isDirectory()) copyRec(sf, df)
         else { fs.copyFileSync(sf, df); count++ }
       }
     }
-    copyDir(src, PluginPath)
-    // 4. 单独同步 config/default_config（保留 config/config）
-    const defSrc = path.join(src, 'config', 'default_config')
-    const defDst = path.join(PluginPath, 'config', 'default_config')
-    if (fs.existsSync(defSrc)) {
-      fs.mkdirSync(defDst, { recursive: true })
-      for (const f of fs.readdirSync(defSrc)) fs.copyFileSync(path.join(defSrc, f), path.join(defDst, f))
+    for (const name of fs.readdirSync(src)) {
+      if (name === 'data' || name === 'config') continue
+      const sf = path.join(src, name)
+      const df = path.join(PluginPath, name)
+      fs.rmSync(df, { recursive: true, force: true })
+      if (fs.statSync(sf).isDirectory()) copyRec(sf, df)
+      else { fs.copyFileSync(sf, df); count++ }
+    }
+    // 4. 同步 config 下除 config/config（用户配置）外的内容：default_config、gok、requests
+    const cfgSrc = path.join(src, 'config')
+    if (fs.existsSync(cfgSrc)) {
+      for (const name of fs.readdirSync(cfgSrc)) {
+        if (name === 'config') continue
+        const sf = path.join(cfgSrc, name)
+        const df = path.join(PluginPath, 'config', name)
+        fs.rmSync(df, { recursive: true, force: true })
+        if (fs.statSync(sf).isDirectory()) copyRec(sf, df)
+        else { fs.copyFileSync(sf, df); count++ }
+      }
     }
     return { ok: true, count }
   } catch (err) {

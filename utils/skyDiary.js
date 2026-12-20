@@ -1,10 +1,33 @@
 import Config from '#components/Config.js'
+import { appPost } from './appApi.js'
 
 const GOD = 'https://god.gameyw.netease.com'
 const GODACT = 'https://god-act.gameyw.netease.com'
 const ACT_ID = '61b6ec878cb1e54f4d9379f0'
 const PAGE_ID = '61b6ecaf58d6d517c1fafcc0'
 const UA = 'Mozilla/5.0 (Linux; Android 13) Chrome/120 Mobile Safari/537.36'
+
+const skyTokens = new Map()
+const SKY_TOKEN_TTL = 30 * 60 * 1000
+
+/** 王国日记 token 按角色发放：用签名服务按 roleId 调 getToken，失败回落配置里的 skyToken */
+async function getSkyToken (binding, force) {
+  const key = String(binding.roleId)
+  if (!force) {
+    const hit = skyTokens.get(key)
+    if (hit && Date.now() - hit.at < SKY_TOKEN_TTL) return hit.token
+  }
+  try {
+    const j = await appPost(`${GOD}/v1/app/gameData/ma75/getToken`, { roleId: key, server: String(binding.server || '8000') })
+    if (j?.code === 200 && typeof j.result === 'string' && j.result) {
+      skyTokens.set(key, { token: j.result, at: Date.now() })
+      return j.result
+    }
+  } catch (err) {
+    globalThis.logger?.warn?.(`[光遇王国日记] getToken 失败：${err?.message || err}`)
+  }
+  return String(Config.get('config', 'skyToken', '') || '')
+}
 
 async function postJson (url, body) {
   const res = await fetch(url, {
@@ -27,7 +50,7 @@ function parseExt (it) {
 
 /** 光·遇「我的王国日记」数据：账号概况 + 累计成就 + 季节点亮图纹 + 旅人勋章 */
 export async function fetchSkyDiary (binding, creds) {
-  const token = String(Config.get('config', 'skyToken', '') || '')
+  const token = await getSkyToken(binding)
   if (!token) throw new Error('还没有光·遇王国日记的 token，请在锅巴的「光·遇王国日记 token」里填写（抓包 getToken 返回值）。')
 
   // 1. 王国日记页面配置（公开）：勋章列表 / 星期配置 / 当前季节
@@ -40,7 +63,11 @@ export async function fetchSkyDiary (binding, creds) {
   const medals = (medalItem?.itemList || []).map(m => ({ ...m, ext: parseExt(m) }))
 
   // 2. 账号概况（王国日记 token）
-  const achRes = await postJson(`${GOD}/v1/app/gameData/ma75/KingdomDiary/getRoleAchievement`, { token })
+  let achRes = await postJson(`${GOD}/v1/app/gameData/ma75/KingdomDiary/getRoleAchievement`, { token })
+  if (achRes?.code === 900) {
+    const fresh = await getSkyToken(binding, true)
+    if (fresh && fresh !== token) achRes = await postJson(`${GOD}/v1/app/gameData/ma75/KingdomDiary/getRoleAchievement`, { token: fresh })
+  }
   if (achRes?.code === 900) throw new Error('王国日记 token 已过期，请重新抓包 getToken 并更新配置。')
   if (achRes?.code !== 200 || !achRes.result) throw new Error(`王国日记接口返回 code=${achRes?.code} ${achRes?.errmsg || ''}`)
   const w = achRes.result

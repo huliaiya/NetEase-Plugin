@@ -3,6 +3,10 @@ import authStore from '../utils/authStore.js'
 import renderUtil from '../utils/render.js'
 import { fetchRandomBg } from '../utils/randomBg.js'
 import rank from '../utils/rank.js'
+import { shotRecharge } from '../utils/payShot.js'
+import fs from 'node:fs'
+import path from 'node:path'
+import { PluginData } from '#components'
 // 官方派对类型表（对应 c-match__row--single/double/team 三种背景）
 const REVIEW_TYPES = {
   1011: ['巅峰派对·个人', 'single'], 1031: ['巅峰派对·个人', 'single'], 1112: ['巅峰派对·个人', 'single'],
@@ -80,9 +84,23 @@ export class NetEaseStats extends plugin {
       rule: [
         { reg: '^#蛋仔战绩$', fnc: 'season' },
         { reg: '^#蛋仔周报$', fnc: 'weekly' },
-        { reg: '^#蛋仔好友$', fnc: 'friends' }
+        { reg: '^#蛋仔好友$', fnc: 'friends' },
+        { reg: '^#蛋仔充值活动$', fnc: 'recharge' }
       ]
     })
+  }
+
+  async recharge (e) {
+    try {
+      const buf = await shotRecharge()
+      const file = path.join(PluginData, 'recharge_activity.jpg')
+      fs.mkdirSync(PluginData, { recursive: true })
+      fs.writeFileSync(file, buf)
+      if (typeof segment !== 'undefined') return this.reply(segment.image(file))
+      return this.reply(`[CQ:image,file=${file}]`)
+    } catch (err) {
+      return this.reply(`获取蛋仔充值活动页失败：${err.message}`)
+    }
   }
 
   async query (e, name, title, view, tpl, buildData) {

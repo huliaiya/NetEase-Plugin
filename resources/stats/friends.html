@@ -21,12 +21,12 @@
   .hr:last-child{border-bottom:none}
   .hr .rk { width:30px; text-align:center; font-weight:900; color:#ff8a65; }
   .hr .rk.top { color:#f5a623; }
-  .hr .av { width:40px; height:40px; border-radius:50%; object-fit:cover; background:#ffe082; border:2px solid #fff; box-shadow:0 2px 6px rgba(0,0,0,.1); }
+  .hr .av { width:40px; height:40px; border-radius:50%; object-fit:cover; background:linear-gradient(135deg,#ffd54f,#ff8a65); border:2px solid #fff; box-shadow:0 2px 6px rgba(0,0,0,.1); }
   .hr .nm { flex:1; font-weight:700; font-size:15px; }
   .hr .lv { color:#5a6b9c; font-weight:600; }
   .hr .st { color:#9aa5bd; font-size:13px; }
   .invite { margin:0 18px 14px; text-align:center; background:linear-gradient(90deg,#ffe082,#ffca28); color:#7a4a00; font-weight:900; font-size:18px; padding:14px; border-radius:14px; box-shadow:0 4px 12px rgba(255,200,0,.3); }
-  .foot { text-align:center; color:rgba(255,255,255,.85); font-size:12px; text-shadow:0 1px 3px rgba(0,0,0,.2); }
+  .foot { text-align:center; color:#eaf2ff; font-size:12px; background:rgba(58,63,92,.55); padding:7px 0; margin:12px 18px 0; border-radius:12px; }
 </style>
 </head>
 <body>
@@ -38,10 +38,10 @@
     {{ each list fr }}
     <div class="hr">
       <span class="rk {{ fr.index<=3 ? "top" : "" }}">{{ fr.index }}</span>
-      {{ if fr.role_img_url }}<img class="av" src="{{ fr.role_img_url }}" onerror="this.style.visibility='hidden'">{{ else }}<div class="av"></div>{{ /if }}
+      <img class="av" src="{{ fr.role_img_url }}" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">
       <span class="nm">{{ fr.role_name || fr.role_id }}</span>
       <span class="lv">段位 {{ fr.pvp_level ?? '-' }}</span>
-      <span class="st">场次 {{ fr.party_num ?? '-' }} · 夺冠 {{ fr.champion_num ?? '-' }}</span>
+      <span class="st">{{ fr.pvp_level_score ? ('积分 '+fr.pvp_level_score) : '' }}</span>
     </div>
     {{ /each }}
     {{ if !list || !list.length }}<div class="hr"><span class="nm">暂无好友数据</span></div>{{ /if }}

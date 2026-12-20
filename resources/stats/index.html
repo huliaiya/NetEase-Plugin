@@ -19,7 +19,7 @@
     border:2px solid rgba(255,255,255,.9); box-shadow:0 8px 20px rgba(40,90,160,.18);
     padding:14px; display:flex; align-items:center; gap:12px;
   }
-  .avatar { width:74px; height:74px; border-radius:50%; object-fit:cover; border:3px solid #fff; box-shadow:0 3px 10px rgba(0,0,0,.15); flex-shrink:0; background:#ffe082; }
+  .avatar { width:74px; height:74px; border-radius:50%; object-fit:cover; border:3px solid #fff; box-shadow:0 3px 10px rgba(0,0,0,.15); flex-shrink:0; background:linear-gradient(135deg,#ffd54f,#ff8a65); }
   .who { flex:1; min-width:0; }
   .nick { display:inline-block; background:linear-gradient(90deg,#7b8cff,#5a6fd8); color:#fff; font-weight:800; font-size:18px; padding:3px 16px; border-radius:16px; max-width:95%; overflow:hidden; white-space:nowrap; }
   .uid { color:#8892b0; font-size:14px; margin-top:7px; }
@@ -30,16 +30,16 @@
   .tab { flex:1; text-align:center; font-size:16px; font-weight:800; padding:9px 0; border-radius:12px; background:rgba(255,255,255,.55); color:#5a6b9c; }
   .tab.on { background:linear-gradient(90deg,#7de0c0,#5cc8e8); color:#fff; box-shadow:0 4px 12px rgba(90,200,180,.4); }
   .season-card {
-    position:relative; margin:0 18px 16px; min-height:230px;
+    position:relative; margin:0 18px 16px; min-height:200px;
     background:url("{{_res_path}}gok/bg-seasons.bde91280.png") no-repeat center/100% 100%;
     display:flex; align-items:center; justify-content:center; padding:40px 30px;
   }
   .season-inner { width:100%; text-align:center; color:#3a3f5c; }
   .season-name { font-size:20px; font-weight:800; color:#4a4f70; margin-bottom:14px; }
   .rank-badge { display:inline-block; background:linear-gradient(90deg,#ffd54f,#ffb300); color:#7a4a00; font-weight:900; font-size:24px; padding:6px 26px; border-radius:18px; box-shadow:0 4px 10px rgba(255,180,0,.4); margin-bottom:18px; }
-  .nums { display:flex; justify-content:space-around; }
-  .nums .n { font-size:26px; font-weight:900; color:#e65100; }
-  .nums .l { font-size:13px; color:#7a8098; margin-top:2px; }
+  .nums-card { display:flex; justify-content:space-around; margin:0 18px 16px; padding:16px 10px; background:rgba(255,255,255,.92); border-radius:18px; box-shadow:0 6px 16px rgba(40,90,160,.12); }
+  .nums-card .n { font-size:32px; font-weight:900; color:#3a3f5c; text-align:center; }
+  .nums-card .l { font-size:14px; color:#7a8098; margin-top:4px; text-align:center; }
   .panel { margin:0 18px 14px; background:rgba(255,255,255,.9); border-radius:18px; padding:16px 18px; box-shadow:0 6px 16px rgba(40,90,160,.12); }
   .panel h2 { font-size:17px; color:#3a3f5c; margin-bottom:12px; border-left:5px solid #5cc8e8; padding-left:10px; }
   .chart { display:flex; align-items:flex-end; gap:6px; height:80px; border-bottom:2px solid #d8e6f5; }
@@ -52,14 +52,14 @@
   .friend-row .fa { width:30px; height:30px; border-radius:50%; object-fit:cover; background:#ffe082; }
   .friend-row .fn { flex:1; font-weight:600; }
   .friend-row .fp { color:#7a8098; }
-  .foot { text-align:center; color:rgba(255,255,255,.85); font-size:12px; margin-top:10px; text-shadow:0 1px 3px rgba(0,0,0,.2); }
+  .foot { text-align:center; color:#eaf2ff; font-size:12px; background:rgba(58,63,92,.55); padding:7px 0; margin:12px 18px 0; border-radius:12px; }
 </style>
 </head>
 <body>
   <div class="top-glow"></div>
   <div class="hd">蛋仔派对大神战绩工具</div>
   <div class="card-top">
-    {{ if d.role_img_url }}<img class="avatar" src="{{ d.role_img_url }}" onerror="this.style.visibility='hidden'">{{ else }}<div class="avatar"></div>{{ /if }}
+    <img class="avatar" src="{{ d.role_img_url }}" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">
     <div class="who"><span class="nick">{{ d.role_name || '蛋仔玩家' }}</span><div class="uid">角色ID：{{ d.role_id || '-' }}</div></div>
     <div class="trend"><span class="lv">赛季潮流度</span><div class="num">{{ d.season_trend_degree ?? '-' }}</div></div>
   </div>
@@ -68,12 +68,12 @@
     <div class="season-inner">
       <div class="season-name">异界大冒险 · 赛季数据</div>
       <div class="rank-badge">赛季最高 {{ d.max_pvp_level ?? '-' }}</div>
-      <div class="nums">
-        <div><div class="n">{{ d.party_num ?? '-' }}</div><div class="l">派对次数</div></div>
-        <div><div class="n">{{ d.champion_num ?? '-' }}</div><div class="l">夺冠次数</div></div>
-        <div><div class="n">{{ d.endgame_num ?? '-' }}</div><div class="l">终局派对</div></div>
-      </div>
     </div>
+  </div>
+  <div class="nums-card">
+    <div><div class="n">{{ d.party_num ?? '-' }}</div><div class="l">派对次数</div></div>
+    <div><div class="n">{{ d.champion_num ?? '-' }}</div><div class="l">夺冠次数</div></div>
+    <div><div class="n">{{ d.endgame_num ?? '-' }}</div><div class="l">终局派对</div></div>
   </div>
   {{ if d.pvp_trend && d.pvp_trend.length }}
   <div class="panel"><h2>段位趋势</h2><div class="chart">
@@ -92,7 +92,7 @@
   {{ if d.friend_rank && d.friend_rank.length }}
   <div class="panel"><h2>好友段位排名</h2>
     {{ each d.friend_rank fr }}
-    <div class="friend-row"><span class="r">{{ fr.index }}</span>{{ if fr.role_img_url }}<img class="fa" src="{{ fr.role_img_url }}" onerror="this.style.visibility='hidden'">{{ end }}<span class="fn">{{ fr.role_name || fr.role_id }}</span><span class="fp">段位 {{ fr.pvp_level }}</span></div>
+    <div class="friend-row"><span class="r">{{ fr.index }}</span>{{ if fr.role_img_url }}<img class="fa" src="{{ fr.role_img_url }}" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">{{ end }}<span class="fn">{{ fr.role_name || fr.role_id }}</span><span class="fp">段位 {{ fr.pvp_level }}</span></div>
     {{ /each }}
   </div>
   {{ /if }}

@@ -1,29 +1,58 @@
 import { PluginName, PluginPath } from '#components'
 import { exec } from 'node:child_process'
 import { promisify } from 'node:util'
+import { execFileSync } from 'node:child_process'
+import fs from 'node:fs'
+import path from 'node:path'
+import os from 'node:os'
 
 const execP = promisify(exec)
+const ZIP_URL = 'https://codeload.github.com/huliaiya/NetEase-Plugin/zip/refs/heads/main'
 
-/** 带短超时 + 重试的 git pull，应对 GitHub 网络抖动 */
-async function gitPull () {
-  const env = {
-    ...process.env,
-    GIT_HTTP_LOW_SPEED_LIMIT: '1000',
-    GIT_HTTP_LOW_SPEED_TIME: '10',
-    GIT_TERMINAL_PROMPT: '0'
-  }
-  let lastErr
-  for (let i = 1; i <= 3; i++) {
-    try {
-      const { stdout } = await execP('git pull --ff-only', { cwd: PluginPath, env, timeout: 45000 })
-      return { ok: true, out: stdout.trim() }
-    } catch (err) {
-      lastErr = err
-      globalThis.logger?.warn?.(`[网易更新] 第 ${i} 次 git pull 失败：${err?.message || err}`)
-      if (i < 3) await new Promise(r => setTimeout(r, 1500))
+/** 用 codeload 下载 zip 覆盖更新（github.com 不通时走 codeload，服务器通常可达） */
+async function updateFromZip () {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gokup-'))
+  const zip = path.join(tmp, 'latest.zip')
+  const unzipDir = path.join(tmp, 'src')
+  try {
+    // 1. 下载
+    await execP(`curl -sL --max-time 90 "${ZIP_URL}" -o "${zip}"`, { timeout: 100000 })
+    const stat = fs.statSync(zip)
+    if (stat.size < 10000) throw new Error(`下载文件过小(${stat.size}B)，可能下载失败`)
+    // 2. 解压
+    fs.mkdirSync(unzipDir, { recursive: true })
+    execFileSync('unzip', ['-q', zip, '-d', unzipDir], { timeout: 60000 })
+    const roots = fs.readdirSync(unzipDir).filter(n => n.startsWith('NetEase-Plugin-'))
+    if (!roots.length) throw new Error('解压后找不到插件目录')
+    const src = path.join(unzipDir, roots[0])
+    // 3. 覆盖代码文件（排除 data/ 和 config/config/ 用户数据）
+    const skipDirs = new Set(['data', 'config'])
+    let count = 0
+    const copyDir = (from, to) => {
+      fs.mkdirSync(to, { recursive: true })
+      for (const name of fs.readdirSync(from)) {
+        if (skipDirs.has(name) && from === src) continue
+        const sf = path.join(from, name)
+        const df = path.join(to, name)
+        const st = fs.statSync(sf)
+        if (st.isDirectory()) copyDir(sf, df)
+        else { fs.copyFileSync(sf, df); count++ }
+      }
     }
+    copyDir(src, PluginPath)
+    // 4. 单独同步 config/default_config（保留 config/config）
+    const defSrc = path.join(src, 'config', 'default_config')
+    const defDst = path.join(PluginPath, 'config', 'default_config')
+    if (fs.existsSync(defSrc)) {
+      fs.mkdirSync(defDst, { recursive: true })
+      for (const f of fs.readdirSync(defSrc)) fs.copyFileSync(path.join(defSrc, f), path.join(defDst, f))
+    }
+    return { ok: true, count }
+  } catch (err) {
+    return { ok: false, out: err?.stderr?.toString?.().slice(0, 300) || err?.message || '未知错误' }
+  } finally {
+    try { fs.rmSync(tmp, { recursive: true, force: true }) } catch {}
   }
-  return { ok: false, out: lastErr?.stderr?.trim() || lastErr?.message || '未知错误' }
 }
 
 export class NetEaseUpdate extends plugin {
@@ -42,14 +71,12 @@ export class NetEaseUpdate extends plugin {
 
   async update (e) {
     if (e.at && !e.atme) return
-    await this.reply(`开始更新 ${PluginName}…（网络不稳时会自动重试）`)
-    const res = await gitPull()
+    await this.reply(`开始更新 ${PluginName}…（codeload 通道）`)
+    const res = await updateFromZip()
     if (!res.ok) {
-      return this.reply(`更新失败：git pull 连续 3 次失败。\n${res.out.slice(0, 300)}\n\n可稍后重试，或手动在插件目录 git pull。`)
+      return this.reply(`更新失败：${res.out}\n\n可手动在插件目录执行更新。`)
     }
-    const changed = !/Already up to date/i.test(res.out)
-    if (!changed) return this.reply('已是最新版本，无需更新。')
-    return this.reply(`更新完成：\n${res.out.slice(0, 400)}\n\n重启机器人后生效。`)
+    return this.reply(`更新完成：覆盖 ${res.count} 个文件（已保留你的 data 与配置）。\n重启机器人后生效。`)
   }
 
   async update_log () {

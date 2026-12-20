@@ -78,7 +78,7 @@ export class NetEaseHelp extends plugin {
     try {
       if (e?.runtime?.render) {
         const bgUrl = await fetchRandomBg()
-        await e.runtime.render('NetEase-Plugin', 'help/index', { groups: HELP_GROUPS, bgUrl })
+        await e.runtime.render('NetEase-Plugin', 'help/index', { groups: HELP_GROUPS, bgUrl, imgType: 'jpeg', quality: 100 })
         return true
       }
     } catch (err) {

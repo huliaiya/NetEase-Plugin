@@ -18,9 +18,9 @@
     font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
     color: var(--ink);
     position: relative;
-    background: linear-gradient(135deg, #ffe0ec 0%, #e8dcff 50%, #d9f0ff 100%);
     transform:scale(1.5); transform-origin:0 0;
   }
+  .bg { position:absolute; inset:0; z-index:-4; background:linear-gradient(135deg, #ffe0ec 0%, #e8dcff 50%, #d9f0ff 100%); }
   /* 随机背景：不落盘的 base64 data URI */
   {{ if bgUrl }}
   body::before {
@@ -97,6 +97,7 @@
 </style>
 </head>
 <body>
+  <div class="bg"></div>
   <div class="hero">
     <div class="hero-orbit orbit-one"></div>
     <div class="hero-orbit orbit-two"></div>

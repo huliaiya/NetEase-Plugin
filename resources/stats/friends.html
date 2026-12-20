@@ -6,10 +6,11 @@
   * { margin:0; padding:0; box-sizing:border-box; }
   body {
     width: 800px; font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;
-    color:#3a3f5c; background:linear-gradient(180deg,#6ba8e8,#8fd0f0 22%,#b8e8f5 60%,#d9f5f8 100%);
+    color:#3a3f5c;
     padding-bottom:20px; position:relative;
     transform:scale(1.5); transform-origin:0 0;
   }
+  body::before { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(180deg,#6ba8e8,#8fd0f0 22%,#b8e8f5 60%,#d9f5f8 100%); }
   .top-glow { position:absolute; top:0; left:0; right:0; height:120px; opacity:.5; background:url("{{_res_path}}gok/purple-top.60e55779.png") no-repeat center top/100%; pointer-events:none; }
   .hd { position:relative; text-align:center; color:#fff; font-size:26px; font-weight:800; padding:18px 0 14px; text-shadow:0 2px 6px rgba(40,90,160,.5); }
   .card-top {

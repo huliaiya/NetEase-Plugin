@@ -12,42 +12,198 @@
   }
   .top-glow { position:absolute; top:0; left:0; right:0; height:120px; opacity:.5; background:url("{{_res_path}}gok/purple-top.60e55779.png") no-repeat center top/100%; pointer-events:none; }
   .hd { position:relative; text-align:center; color:#fff; font-size:26px; font-weight:800; padding:18px 0 14px; text-shadow:0 2px 6px rgba(40,90,160,.5); }
+  .card-top {
+    position:relative; margin:0 18px 16px; border-radius:20px;
+    background:linear-gradient(100deg,rgba(255,255,255,.85),rgba(220,240,255,.7));
+    border:2px solid rgba(255,255,255,.9); box-shadow:0 8px 20px rgba(40,90,160,.18);
+    padding:14px; display:flex; align-items:center; gap:12px;
+  }
+  .avatar { width:74px; height:74px; border-radius:50%; object-fit:cover; border:3px solid #fff; box-shadow:0 3px 10px rgba(0,0,0,.15); flex-shrink:0; background:linear-gradient(135deg,#ffd54f,#ff8a65); }
+  .who { flex:1; min-width:0; }
+  .nick { display:inline-block; background:linear-gradient(90deg,#7b8cff,#5a6fd8); color:#fff; font-weight:800; font-size:21px; padding:3px 16px; border-radius:16px; max-width:95%; overflow:hidden; white-space:nowrap; }
+  .uid { color:#8892b0; font-size:17px; margin-top:7px; }
+  .trend { flex-shrink:0; text-align:center; }
+  .trend .lv { display:inline-block; background:linear-gradient(90deg,#ff8a65,#ff7043); color:#fff; font-size:16px; font-weight:800; padding:3px 12px; border-radius:12px 12px 0 0; }
+  .trend .num { background:#263248; color:#ffd54f; font-size:26px; font-weight:900; padding:3px 14px; border-radius:0 0 12px 12px; }
   .tabs { display:flex; gap:8px; margin:0 18px 14px; position:relative; z-index:1; }
   .tab { flex:1; text-align:center; font-size:19px; font-weight:800; padding:9px 0; border-radius:12px; background:rgba(255,255,255,.55); color:#5a6b9c; }
   .tab.on { background:linear-gradient(90deg,#7de0c0,#5cc8e8); color:#fff; box-shadow:0 4px 12px rgba(90,200,180,.4); }
-  .panel { margin:0 18px 14px; background:rgba(255,255,255,.92); border-radius:18px; padding:16px 18px; box-shadow:0 6px 16px rgba(40,90,160,.12); }
-  .panel h2 { font-size:20px; color:#3a3f5c; margin-bottom:6px; border-left:5px solid #5cc8e8; padding-left:10px; }
-  .panel .sub { font-size:15px; color:#9aa5bd; margin:0 0 10px 15px; }
-  .hr { display:flex; align-items:center; gap:12px; padding:10px 6px; border-bottom:1px solid #eef3fa; font-size:17px; }
-  .hr:last-child{border-bottom:none}
-  .hr .rk { width:30px; text-align:center; font-weight:900; color:#ff8a65; }
-  .hr .rk.top { color:#f5a623; }
-  .hr .av { width:40px; height:40px; border-radius:50%; object-fit:cover; background:linear-gradient(135deg,#ffd54f,#ff8a65); border:2px solid #fff; box-shadow:0 2px 6px rgba(0,0,0,.1); }
-  .hr .nm { flex:1; font-weight:700; font-size:18px; }
-  .hr .lv { color:#5a6b9c; font-weight:600; }
-  .hr .lvl { width:26px; height:26px; object-fit:contain; vertical-align:middle; margin-right:4px; }
-  .hr .st { color:#9aa5bd; font-size:16px; }
-  .invite { margin:0 18px 14px; text-align:center; background:linear-gradient(90deg,#ffe082,#ffca28); color:#7a4a00; font-weight:900; font-size:21px; padding:14px; border-radius:14px; box-shadow:0 4px 12px rgba(255,200,0,.3); }
+  .c-frame { position:relative; width:718px; margin:0 auto 14px; padding:4px; border-style:solid; border-width:78px 0; border-image-source:url("{{_res_path}}gok/frame.png"); border-image-slice:78 0 78 fill; border-image-width:78px 0; border-image-repeat:stretch; }
+  .c-frame__title { align-items:center; display:flex; height:72px; justify-content:space-between; padding-left:28px; padding-right:28px; }
+  .c-frame__title-left { color:#2f3346; font-size:32px; line-height:36px; }
+  .c-frame__title-right { color:#4c5f80; display:flex; font-size:24px; justify-content:flex-end; }
+  .c-frame__right-block { align-items:flex-end; display:flex; flex-direction:column; padding:10px 0; }
+  .c-frame__right-title { color:#4c5f80; font-size:24px; }
+  .c-frame__time { color:rgba(76,95,128,.5); font-size:24px; margin-top:4px; }
+  .c-stat__center { align-items:center; display:flex; justify-content:center; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; word-break:break-all; }
+  .c-stat__header { background:url("{{_res_path}}gok/friend-stat-header.png") no-repeat 50%/100%; color:#5e7191; display:flex; font-size:20px; font-weight:500; height:56px; margin:10px auto 16px; width:686px; }
+  .c-stat__content { color:#2f3346; padding:0 12px; }
+  .c-stat__row { background:url("{{_res_path}}gok/friend-stat-row.png") no-repeat 50%/100%; display:flex; font-size:24px; height:72px; margin-bottom:16px; width:686px; }
+  .c-stat__row:first-of-type { background:url("{{_res_path}}gok/friend-stat-row1.png") no-repeat 50%/100%; }
+  .c-stat__row:nth-of-type(2) { background:url("{{_res_path}}gok/friend-stat-row2.png") no-repeat 50%/100%; }
+  .c-stat__row:nth-of-type(3) { background:url("{{_res_path}}gok/friend-stat-row3.png") no-repeat 50%/100%; }
+  .c-stat__row:last-of-type { margin-bottom:0; }
+  .c-stat__1 { width:72px; }
+  .c-stat__2 { width:192px; }
+  .c-stat__3 { width:218px; }
+  .c-stat__4, .c-stat__5 { width:102px; }
+  .c-stat__avatar { border-radius:50%; height:40px; object-fit:cover; width:40px; }
+  .c-stat__icon1 { background:url("{{_res_path}}gok/friend-stat-medal1.png") no-repeat 50%/100%; height:40px; width:40px; }
+  .c-stat__icon2 { background:url("{{_res_path}}gok/friend-stat-medal2.png") no-repeat 50%/100%; height:40px; width:40px; }
+  .c-stat__icon3 { background:url("{{_res_path}}gok/friend-stat-medal3.png") no-repeat 50%/100%; height:40px; width:40px; }
+  .c-stat__index-text { color:#2991ff; font-size:24px; text-shadow:1px 1px 0 #020f12; }
+  .c-stat__icon { background:no-repeat 50%/cover; height:40px; width:40px; }
+  .c-stat__mt4 { margin-right:4px; }
+  .c-stat__mt8 { margin-right:8px; }
+  .c-stat__text { color:#2f3346; font-size:20px; font-style:normal; font-weight:400; line-height:28px; }
+  .c-stat__role-name { margin-left:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; width:118px; word-break:break-all; }
+  .p-content__view-btn { align-items:center; background:url("{{_res_path}}gok/invite-btn.png") no-repeat 50%/100%; border-radius:40px; box-shadow:0 0 0 4px #fff; color:#2e2928; display:flex; font-size:36px; height:80px; justify-content:center; margin:40px auto; width:686px; }
+  .c-match__center { align-items:center; display:flex; justify-content:center; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; word-break:break-all; }
+  .c-match__header { background:url("{{_res_path}}gok/friend-match-header.png") no-repeat 50%/100%; color:#5e7191; display:flex; font-size:20px; font-weight:500; height:56px; margin:10px auto 16px; width:686px; }
+  .c-match__content { padding:0 12px; }
+  .c-match__row { background:url("{{_res_path}}gok/friend-match-row.png") no-repeat 50%/100%; display:flex; font-size:24px; height:72px; margin-bottom:16px; width:686px; }
+  .c-match__row:last-of-type { margin-bottom:0; }
+  .c-match__row--single { background-image:url("{{_res_path}}gok/friend-match-row-single.png"); }
+  .c-match__row--double { background-image:url("{{_res_path}}gok/friend-match-row-double.png"); }
+  .c-match__row--team { background-image:url("{{_res_path}}gok/friend-match-row-team.png"); }
+  .c-match__1 { width:160px; }
+  .c-match__3 { width:224px; }
+  .c-match__4 { width:178px; }
+  .c-match__5 { width:124px; }
+  .c-match__comment { background:no-repeat 50%/100%; height:44px; width:70px; }
+  .c-match__role-name { margin-left:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; width:136px; word-break:break-all; }
+  .c-friends__center { justify-content:center; }
+  .c-friends__center, .c-friends__left { align-items:center; display:flex; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; word-break:break-all; }
+  .c-friends__left { justify-content:flex-start; padding:0 30px; }
+  .c-friends__header { background:url("{{_res_path}}gok/friend-tab-header.png") no-repeat 50%/100%; color:#5e7191; display:flex; font-size:20px; font-weight:500; height:56px; margin:10px auto 16px; width:686px; }
+  .c-friends__content { padding:0 12px; }
+  .c-friends__row { background:url("{{_res_path}}gok/friend-tab-row.png") no-repeat 50%/100%; display:flex; font-size:24px; height:72px; margin-bottom:16px; width:686px; }
+  .c-friends__row:first-of-type { background:url("{{_res_path}}gok/friend-tab-row1.png") no-repeat 50%/100%; }
+  .c-friends__row:nth-of-type(2) { background:url("{{_res_path}}gok/friend-tab-row2.png") no-repeat 50%/100%; }
+  .c-friends__row:nth-of-type(3) { background:url("{{_res_path}}gok/friend-tab-row3.png") no-repeat 50%/100%; }
+  .c-friends__row:last-of-type { margin-bottom:0; }
+  .c-friends__1 { width:172px; }
+  .c-friends__2, .c-friends__3 { width:171px; }
+  .c-friends__4 { width:172px; }
+  .c-friends__text { color:#2f3346; font-size:20px; font-style:normal; font-weight:400; line-height:28px; }
+  .c-empty { align-items:center; display:flex; flex-direction:column; }
+  .c-empty__icon { background:url("{{_res_path}}gok/empty-icon.png") no-repeat 50%/100%; height:128px; width:128px; }
+  .c-empty__text { color:#7fb0be; font-size:28px; line-height:31px; padding-top:8px; text-align:center; white-space:pre-wrap; }
   .foot { text-align:center; color:#5a6b9c; font-size:15px; background:rgba(255,255,255,.45); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border:1px solid rgba(255,255,255,.7); padding:9px 0; margin:16px 18px 0; border-radius:14px; box-shadow:0 4px 14px rgba(40,90,160,.10), inset 0 1px 0 #fff; }
 </style>
 </head>
 <body>
   <div class="top-glow"></div>
   <div class="hd">蛋仔派对大神战绩工具</div>
-  <div class="tabs"><div class="tab">赛季数据</div><div class="tab on">好友数据</div><div class="tab">数据周报</div></div>
-  <div class="panel">
-    <h2>好友统计</h2><div class="sub">近7日数据</div>
-    {{ each list fr }}
-    <div class="hr">
-      <span class="rk {{ fr.index<=3 ? "top" : "" }}">{{ fr.index }}</span>
-      <img class="av" src="{{ fr.role_img_url }}" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">
-      <span class="nm">{{ fr.role_name || fr.role_id }}</span>
-      <span class="lv">{{ if fr.rankInfo.icon }}<img class="lvl" src="{{_res_path}}{{ fr.rankInfo.icon }}">{{ /if }}{{ fr.rankInfo.name || ('段位 '+fr.pvp_level) }}{{ if fr.rankInfo.score }}({{ fr.rankInfo.score }}){{ /if }}</span>
-    </div>
-    {{ /each }}
-    {{ if !list || !list.length }}<div class="hr"><span class="nm">暂无好友数据</span></div>{{ /if }}
+  <div class="card-top">
+    <img class="avatar" src="{{ d.role_img_url }}" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">
+    <div class="who"><span class="nick">{{ d.role_name || '蛋仔玩家' }}</span><div class="uid">角色ID：{{ d.role_id || '-' }}</div></div>
+    <div class="trend"><span class="lv">赛季潮流度</span><div class="num">{{ d.season_trend_degree ?? '-' }}</div></div>
   </div>
-  <div class="invite">邀请更多好友进榜</div>
+  <div class="tabs"><div class="tab">赛季数据</div><div class="tab on">好友数据</div><div class="tab">数据周报</div></div>
+
+  <div class="c-frame">
+    <div class="c-frame__title">
+      <div class="c-frame__title-left">好友统计</div>
+      <div class="c-frame__title-right">近7日数据</div>
+    </div>
+    <div class="c-stat__header">
+      <div class="c-stat__1 c-stat__center">排名</div>
+      <div class="c-stat__2 c-stat__center">玩家信息</div>
+      <div class="c-stat__3 c-stat__center">段位</div>
+      <div class="c-stat__4 c-stat__center">游戏场次</div>
+      <div class="c-stat__5 c-stat__center">夺冠场次</div>
+    </div>
+    {{ if stat && stat.length }}
+    <div class="c-stat__content">
+      {{ each stat fs }}
+      <div class="c-stat__row">
+        {{ if fs.index <= 3 }}
+        <div class="c-stat__1 c-stat__center"><span class="c-stat__icon{{ fs.index }}"></span></div>
+        {{ else }}
+        <div class="c-stat__1 c-stat__center c-stat__index-text">{{ fs.index }}</div>
+        {{ /if }}
+        <div class="c-stat__2 c-stat__center">
+          <img class="c-stat__avatar c-stat__mt8" src="{{ fs.role_img_url }}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='{{_res_path}}gok/avatar-default.png'">
+          <span class="c-stat__text c-stat__role-name">{{ fs.role_name || fs.role_id }}</span>
+        </div>
+        <div class="c-stat__3 c-stat__center">
+          {{ if fs.rankInfo.icon }}<span class="c-stat__icon c-stat__mt4" style="background-image:url({{_res_path}}{{ fs.rankInfo.icon }})"></span>{{ /if }}
+          <span class="c-stat__text">{{ fs.rankInfo.name }}{{ if fs.rankInfo.score }}({{ fs.rankInfo.score }}){{ /if }}</span>
+        </div>
+        <div class="c-stat__4 c-stat__center">{{ fs.party_num ?? '' }}</div>
+        <div class="c-stat__5 c-stat__center">{{ fs.champion_num ?? '' }}</div>
+      </div>
+      {{ /each }}
+    </div>
+    {{ else }}
+    <div class="c-empty" style="padding:66px 0 176px;">
+      <div class="c-empty__icon"></div>
+      <div class="c-empty__text">暂无已授权好友，<br>快邀请好友加入榜单吧</div>
+    </div>
+    {{ /if }}
+  </div>
+
+  <div class="p-content__view-btn">邀请更多好友进榜</div>
+
+  {{ if matches && matches.length }}
+  <div class="c-frame">
+    <div class="c-frame__title">
+      <div class="c-frame__title-left">好友赛况</div>
+      <div class="c-frame__title-right">好友近10场比赛记录</div>
+    </div>
+    <div class="c-match__header">
+      <div class="c-match__1 c-match__center">昵称</div>
+      <div class="c-match__3 c-match__center">派对类型</div>
+      <div class="c-match__4 c-match__center">派对时间</div>
+      <div class="c-match__5 c-match__center">评价</div>
+    </div>
+    <div class="c-match__content">
+      {{ each matches m }}
+      <div class="c-match__row c-match__row--{{ m.typeName }}">
+        <div class="c-match__1 c-match__center"><span class="c-match__role-name">{{ m.role_name || '' }}</span></div>
+        <div class="c-match__3 c-match__center">{{ m.typeLabel }}</div>
+        <div class="c-match__4 c-match__center">{{ m.time || '' }}</div>
+        <div class="c-match__5 c-match__center"><span class="c-match__comment" style="background-image:url({{_res_path}}gok/review-eval{{ m.evaluate }}.png)"></span></div>
+      </div>
+      {{ /each }}
+    </div>
+  </div>
+  {{ /if }}
+
+  <div class="c-frame">
+    <div class="c-frame__title">
+      <div class="c-frame__title-left">我的搭子</div>
+      <div class="c-frame__right-block">
+        <span class="c-frame__right-title">赛季组队次数最多好友TOP10</span>
+        {{ if teamupTime }}<span class="c-frame__time">数据更新时间：{{ teamupTime }}</span>{{ /if }}
+      </div>
+    </div>
+    <div class="c-friends__header">
+      <div class="c-friends__1 c-friends__center">昵称</div>
+      <div class="c-friends__2 c-friends__center">组队场次</div>
+      <div class="c-friends__3 c-friends__center">进入终局</div>
+      <div class="c-friends__4 c-friends__center">夺冠场次</div>
+    </div>
+    {{ if teamup && teamup.length }}
+    <div class="c-friends__content">
+      {{ each teamup tu }}
+      <div class="c-friends__row">
+        <div class="c-friends__1 c-friends__left"><span class="c-friends__text">{{ tu.role_name || '' }}</span></div>
+        <div class="c-friends__2 c-friends__center"><span class="c-friends__text">{{ tu.teamup_num ?? '' }}</span></div>
+        <div class="c-friends__3 c-friends__center"><span class="c-friends__text">{{ tu.endgame_num ?? '' }}</span></div>
+        <div class="c-friends__4 c-friends__center"><span class="c-friends__text">{{ tu.champion_num ?? '' }}</span></div>
+      </div>
+      {{ /each }}
+    </div>
+    {{ else }}
+    <div class="c-empty" style="padding:66px 0 176px;">
+      <div class="c-empty__icon"></div>
+      <div class="c-empty__text">暂无数据，<br>快到蛋仔岛寻找蛋搭子吧</div>
+    </div>
+    {{ /if }}
+  </div>
+
   <div class="foot">仅供参考，具体请以游戏内为准 · NetEase-Plugin</div>
 </body>
 </html>

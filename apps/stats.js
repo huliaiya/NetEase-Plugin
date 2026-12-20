@@ -35,17 +35,10 @@ function roleView (d) {
 }
 
 function friendView (d) {
-  const stat = d.friend_stat?.[0] || {}
-  const rows = [
-    ['角色', stat.role_name || '-'],
-    ['段位', stat.pvp_level ?? '-'],
-    ['段位分', stat.pvp_level_score ?? '-'],
-    ['派对场次', stat.party_num ?? '-'],
-    ['夺冠次数', stat.champion_num ?? '-'],
-    ['好友数', d.friend_rank?.length ?? '-']
-  ]
-  const friends = (d.friend_rank || []).slice(0, 10).map((f, i) => [`${i + 1}. ${f.role_name || f.role_id}`, `段位 ${f.pvp_level ?? '-'}`])
-  return rows.concat([['—— 好友榜 ——', '']], friends)
+  const list = d.friend_stat || []
+  const rows = [['好友数', list.length]]
+  const friends = list.slice(0, 10).map(f => [`${f.index}. ${f.role_name || f.role_id}`, `场次 ${f.party_num ?? '-'} 夺冠 ${f.champion_num ?? '-'}`])
+  return rows.concat(friends.length ? [['—— 好友榜 ——', '']] : [], friends)
 }
 
 function weekView (d) {
@@ -107,7 +100,7 @@ export class NetEaseStats extends plugin {
       if (e?.runtime?.render) {
         try {
           const bgUrl = await fetchRandomBg()
-          const data = buildData ? buildData(d) : { d }
+          const data = buildData ? await buildData(d, binding) : { d }
           await e.runtime.render('NetEase-Plugin', tpl, { ...data, bgUrl, imgType: 'png' })
           return true
         } catch (renderErr) {
@@ -147,5 +140,19 @@ export class NetEaseStats extends plugin {
   })) }
   // 周报和好友的数据都来自 role/detail（role 接口），week/friend 接口无有效数据
   weekly (e) { return this.query(e, 'role', '蛋仔派对周报', weekView, 'stats/weekly', d => ({ rows: [['派对次数', d?.party_num ?? '-'], ['夺冠次数', d?.champion_num ?? '-'], ['终局次数', d?.endgame_num ?? '-']] })) }
-  friends (e) { return this.query(e, 'role', '蛋仔派对好友', friendView, 'stats/friends', d => ({ list: (d?.friend_rank || []).slice(0, 10).map(fr => ({ ...fr, rankInfo: rank.friendRank(fr) })) })) }
+  friends (e) { return this.query(e, 'friend', '蛋仔派对好友', friendView, 'stats/friends', async (d, binding) => {
+    let me = {}
+    try { const rawR = await api.call('role', binding); me = rawR?.data ?? rawR ?? {} } catch {}
+    const stat = (d?.friend_stat || []).map(fs => ({ ...fs, rankInfo: rank.friendRank(fs) }))
+    const matches = (d?.friend_game_status || []).slice(0, 10).map(m => {
+      const t = REVIEW_TYPES[m.type] || ['派对', 'single']
+      return { ...m, typeLabel: t[0], typeName: t[1] }
+    })
+    const teamup = (d?.friend_teamup_stat || []).map(tu => ({ ...tu }))
+    const teamupTime = teamup[0]?.date_update_time || ''
+    return {
+      d: { role_name: me.role_name || binding?.nickname || '', role_id: me.role_id || binding?.roleId || '', role_img_url: me.role_img_url || binding?.avatar || '', season_trend_degree: me.season_trend_degree ?? '-' },
+      stat, matches, teamup, teamupTime
+    }
+  }) }
 }

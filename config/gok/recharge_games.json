@@ -1,0 +1,278 @@
+[
+ {
+  "appKey": "ld2",
+  "name": "炉石传说",
+  "subTitle": "充值赢积分，抽海量红包",
+  "url": "https://pay.ds.163.com/activity/ld2?setId=66f121b597aaf8517e595666&channel=yydc_cps10.cczx&wvFullScreen=true&wvStatusBarStyle=white"
+ },
+ {
+  "appKey": "wow",
+  "name": "魔兽世界",
+  "subTitle": "快捷充值 安全省心",
+  "url": "https://pay.ds.163.com/activity/ld1?channel=yydc_cps10.cczx&setId=67187f8b99beaf59a6751434"
+ },
+ {
+  "appKey": "ld5",
+  "name": "守望先锋",
+  "subTitle": "快捷充值 安全省心",
+  "url": "https://pay.ds.163.com/activity/ld5?setId=67b466a5b8cf7e3576aa3521&channel=yydc_cps10.cczx"
+ },
+ {
+  "appKey": "l22",
+  "name": "永劫无间手游",
+  "subTitle": "官方充值入口",
+  "url": "https://pay.ds.163.com/activity/l22?setId=66950e51797f35710ddd4e29&wvFullScreen=true&wvStatusBarStyle=white&channel=yydc_cps10.cczx"
+ },
+ {
+  "appKey": "l36",
+  "name": "逆水寒手游",
+  "subTitle": "快捷充值，首充双倍",
+  "url": "https://pay.ds.163.com/activity/l36?channel=yydc_cps10.cczx&setId=64c760458e22e90001016819&wvFullScreen=true&wvStatusBarStyle=white"
+ },
+ {
+  "appKey": "g18",
+  "name": "梦幻西游手游",
+  "subTitle": "限时充值福利，享海量好礼",
+  "url": "https://pay.ds.163.com/activity/g18?channel=yydc_cps12.cczx&setId=675654536a8ef728d73c3a43&wvFullScreen=true&wvStatusBarStyle=white&openIdToLogin=1"
+ },
+ {
+  "appKey": "h72",
+  "name": "燕云十六声",
+  "subTitle": "快捷充值，首充双倍长鸣玉",
+  "url": "https://pay.ds.163.com/activity/h72?channel=yydc_cps10.cczx&hitCrowd=1&setId=665ed87d147b874b323002b5&wvFullScreen=true&wvStatusBarStyle=white"
+ },
+ {
+  "appKey": "x20",
+  "name": "漫威争锋",
+  "subTitle": "网页充值方便快捷",
+  "url": "https://pay.ds.163.com/activity/x20?channel=yydc.cps10.cczx&hitCrowd=1&setId=67514b2a6f326e70c73b56e0&wvFullScreen=true&wvStatusBarStyle=white"
+ },
+ {
+  "appKey": "l33",
+  "name": "全明星街球派对",
+  "subTitle": "充值立享97折福利",
+  "url": "https://pay.ds.163.com/activity/l33?channel=yydc_cps10.cczx&setId=64e5da5c037ed300017b3961&wvFullScreen=true&wvStatusBarStyle=white"
+ },
+ {
+  "appKey": "h55",
+  "name": "第五人格",
+  "subTitle": "充值97折起，额外赠10%回声",
+  "url": "https://pay.ds.163.com/activity/h55?channel=yydc_cps10.cczx&setId=644a15bebe8df10001bb71eb&wvFullScreen=true&wvStatusBarStyle=white"
+ },
+ {
+  "appKey": "u5",
+  "name": "蛋仔派对",
+  "subTitle": "蛋币折扣直减，彩虹币免费兑",
+  "url": "https://pay.ds.163.com/activity/u5?channel=yydc_cps10.cczx&setId=641becf6de624c00014c4466&wvFullScreen=true&wvStatusBarStyle=white"
+ },
+ {
+  "appKey": "d90",
+  "name": "永劫无间",
+  "subTitle": "一键下单快捷充值，积分抽好礼",
+  "url": "https://pay.ds.163.com/activity/d90?channel=yydc_cps10.cczx&setId=64abf042de624c000185af71&wvFullScreen=true&wvStatusBarStyle=white"
+ },
+ {
+  "appKey": "xyq",
+  "name": "梦幻西游互通版",
+  "subTitle": "安全省心，快捷充值点卡",
+  "url": "https://ecard.ds.163.com/portal?appKey=xyq&name=%E6%A2%A6%E5%B9%BB%E8%A5%BF%E6%B8%B8&scene=WECHAT"
+ },
+ {
+  "appKey": "g17",
+  "name": "大话西游手游",
+  "subTitle": "充值额外送仙玉，返积分现金",
+  "url": "https://pay.ds.163.com/activity/g17?channel=yydc_cps10.cczx&setId=64831d1bbe8df10001664edb&wvFullScreen=true&wvStatusBarStyle=white"
+ },
+ {
+  "appKey": "ba2",
+  "name": "漫威终极逆转",
+  "subTitle": "官方充值，安全便捷",
+  "url": "https://pay.ds.163.com/activity/ba2?channel=yydc_cps10.cczx&setId=66e5031dbe900040199d7d26&wvFullScreen=true&wvStatusBarStyle=white"
+ },
+ {
+  "appKey": "l26",
+  "name": "界外狂潮",
+  "subTitle": "3月7日公测前限时特价预售",
+  "url": "https://pay.ds.163.com/activity/l26?channel=yydc_cps10.cczs&setId=6788d02d8981a374cf1d1857&wvFullScreen=true&wvStatusBarStyle=white"
+ },
+ {
+  "appKey": "g10",
+  "name": "率土之滨",
+  "subTitle": "充值送积分，战法经验&飞天茅台等你换",
+  "url": "https://pay.ds.163.com/activity/g10?channel=yydc_cps10.cczx&setId=64881e4bde624c0001a17568&wvFullScreen=true&wvStatusBarStyle=white"
+ },
+ {
+  "appKey": "l10",
+  "name": "倩女幽魂手游",
+  "subTitle": "限时灵玉加赠，兑换海量好礼",
+  "url": "https://pay.ds.163.com/activity/l10?channel=yydc_cps10.cczx&setId=6482e5fdde624c0001a3a50d&wvFullScreen=true&wvStatusBarStyle=white"
+ },
+ {
+  "appKey": "ma78",
+  "name": "实况足球",
+  "subTitle": "充值97折，648免单掉落中",
+  "url": "https://pay.ds.163.com/activity/ma78?channel=yydc_cps10.cczx&setId=648c423dbe8df1000172abe5&wvFullScreen=true&wvStatusBarStyle=white"
+ },
+ {
+  "appKey": "g37",
+  "name": "阴阳师",
+  "subTitle": "快捷充值，积分换好礼",
+  "url": "https://pay.ds.163.com/activity/g37?channel=yydc_cps10.cczx&setId=6481a041be8df10001a0832e&wvFullScreen=true&wvStatusBarStyle=white"
+ },
+ {
+  "appKey": "g78",
+  "name": "决战！平安京",
+  "subTitle": "快捷充值，每月不定期返利活动",
+  "url": "https://pay.ds.163.com/activity/g78?actRoleId=5a8272801d900a20361b051a&actServerId=-1&channel=yydc_cps10.cczx&setId=64f15a5e5e41f100015e57dd&wvFullScreen=true&wvStatusBarStyle=white"
+ },
+ {
+  "appKey": "g67",
+  "name": "暗黑破坏神：不朽",
+  "subTitle": "购先祖祝福，立享奖励",
+  "url": "https://pay.ds.163.com/activity/g67?actRoleId=1140138010003&actServerId=103001&channel=yydc_cps10.cczx&setId=649173aade624c00017a12a1&wvFullScreen=true&wvStatusBarStyle=white"
+ },
+ {
+  "appKey": "h75",
+  "name": "萤火突击",
+  "subTitle": "官方充值，安全便捷",
+  "url": "https://pay.ds.163.com/activity/h75?channel=yydc_cps10.cczx&setId=6657e707f2efb6000115a8f9&wvFullScreen=true&wvStatusBarStyle=white"
+ },
+ {
+  "appKey": "h73",
+  "name": "七日世界",
+  "subTitle": "官方充值入口",
+  "url": "https://pay.ds.163.com/activity/h73?setId=667d5fbd6ef5dd5b9e8b7315&wvFullScreen=true&wvStatusBarStyle=white&channel=yydc_cps10.cczx"
+ },
+ {
+  "appKey": "g126",
+  "name": "世界之外",
+  "subTitle": "世界之吻官方充值，安全便捷",
+  "url": "https://pay.ds.163.com/activity/g126?channel=yydc_cps10.cczx&setId=661f92100039690001dd591f&wvFullScreen=true&wvStatusBarStyle=white"
+ },
+ {
+  "appKey": "g96",
+  "name": "指环王：纷争",
+  "subTitle": "官方快捷充值",
+  "url": "https://pay.ds.163.com/activity/g96?channel=yydc_cps10.cczx&hitCrowd=0&setId=65fd53391329d40001c0e55a&wvFullScreen=true&wvStatusBarStyle=white"
+ },
+ {
+  "appKey": "ma167",
+  "name": "歧路旅人：大陆的霸者",
+  "subTitle": "官方充值，安全便捷",
+  "url": "https://pay.ds.163.com/activity/ma167?channel=yydc_cps10.cczx&setId=664d53533814fa0001092a99&wvFullScreen=true&wvStatusBarStyle=white"
+ },
+ {
+  "appKey": "g112",
+  "name": "巅峰极速",
+  "subTitle": "充值立享97折福利",
+  "url": "https://pay.ds.163.com/activity/g112?channel=yydc_cps4.cczx&setId=64981bbdde624c00017a1c60&wvFullScreen=true&wvStatusBarStyle=white"
+ },
+ {
+  "appKey": "g101",
+  "name": "超凡先锋",
+  "subTitle": "充值点券97折，道具93折",
+  "url": "https://pay.ds.163.com/activity/g101?channel=yydc_cps10.cczx&setId=64f59090716834000150efde&wvFullScreen=true&wvStatusBarStyle=white"
+ },
+ {
+  "appKey": "g97",
+  "name": "阴阳师：百闻牌",
+  "subTitle": "首充赠勾玉，最高享9.5折",
+  "url": "https://pay.ds.163.com/activity/g97?channel=yydc_cps10.cczx&hitCrowd=1&setId=67b6c5b7b8cf7e3576aa7080&wvFullScreen=true&wvStatusBarStyle=white"
+ },
+ {
+  "appKey": "g66",
+  "name": "明日之后",
+  "subTitle": "充值100%返现，比游戏内更划算！",
+  "url": "https://pay.ds.163.com/activity/g66?channel=yydc_cps10.cczx&setId=6449e976be8df10001bb719f&wvFullScreen=true&wvStatusBarStyle=white"
+ },
+ {
+  "appKey": "h18new",
+  "name": "猫和老鼠",
+  "subTitle": "官方充值享折扣",
+  "url": "https://pay.ds.163.com/activity/h18?channel=yydc_cps10.cczx&setId=664f150304ac4b00019d6982&wvFullScreen=true&wvStatusBarStyle=white"
+ },
+ {
+  "appKey": "h42",
+  "name": "一梦江湖",
+  "subTitle": "快捷充值享折扣",
+  "url": "https://pay.ds.163.com/activity/h42?channel=yydc_cps10.cczx&setId=6489252cbe8df100015dc07a&wvFullScreen=true&wvStatusBarStyle=white"
+ },
+ {
+  "appKey": "g86",
+  "name": "星际猎人-无尽的拉格朗日",
+  "subTitle": "加赠比邻星币，兑换海量道具",
+  "url": "https://pay.ds.163.com/activity/g86?channel=yydc_cps10.cczx&setId=64facc5ec6dbf100014f4fa0&wvFullScreen=true&wvStatusBarStyle=white"
+ },
+ {
+  "appKey": "h65",
+  "name": "王牌竞速",
+  "subTitle": "全场享折扣，红包领不停",
+  "url": "https://pay.ds.163.com/activity/h65?channel=yydc_cps10.cczx&setId=64d744daadc7430001be1b19&wvFullScreen=true&wvStatusBarStyle=white"
+ },
+ {
+  "appKey": "pm03",
+  "name": "忘川风华录",
+  "subTitle": "官方充值97折",
+  "url": "https://pay.ds.163.com/activity/pm03?channel=yydc_cps10.cczx&setId=668b8f6075a007674a9af63c&wvFullScreen=true&wvStatusBarStyle=white"
+ },
+ {
+  "appKey": "ma75",
+  "name": "光·遇",
+  "subTitle": "领券充值，礼包低至九折起",
+  "url": "https://pay.ds.163.com/activity/ma75?setId=6463784fde624c000131e517&channel=yydc_cps10.cczx"
+ },
+ {
+  "appKey": "g123",
+  "name": "大话西游：归来",
+  "subTitle": "充值送积分，全场福利任意换",
+  "url": "https://pay.ds.163.com/activity/g123?channel=yydc_cps10.cczx&setId=64831f84de624c0001d0adb1&wvFullScreen=true&wvStatusBarStyle=white"
+ },
+ {
+  "appKey": "s1",
+  "name": "绿茵信仰",
+  "subTitle": "官方充值入口",
+  "url": "https://pay.ds.163.com/activity/s1?channel=yydc_cps10.cczx&setId=6684b60fbb0ac766632ff478&wvFullScreen=true&wvStatusBarStyle=white"
+ },
+ {
+  "appKey": "ma59",
+  "name": "劲舞团",
+  "subTitle": "官方快捷充值加赠",
+  "url": "https://pay.ds.163.com/activity/ma59?channel=yydc_cps10.cczx&setId=66f5124bf16dcf62ea5a556b&wvFullScreen=true&wvStatusBarStyle=white"
+ },
+ {
+  "appKey": "ma77",
+  "name": "狼人杀",
+  "subTitle": "便捷充值享折扣，彩蛋礼包随意购",
+  "url": "https://pay.ds.163.com/activity/ma77?channel=yydc_cps10.cczx&setId=655f2c22015a6c0001136a2e&wvFullScreen=true&wvStatusBarStyle=white"
+ },
+ {
+  "appKey": "g92",
+  "name": "哈利波特：魔法觉醒",
+  "subTitle": "3月1日上线，充值98折",
+  "url": "https://pay.ds.163.com/activity/g92?channel=yydc_cps10.cczx&setId=6482edfdbe8df10001a08429&wvFullScreen=true&wvStatusBarStyle=white"
+ },
+ {
+  "appKey": "g55",
+  "name": "天下手游",
+  "subTitle": "快捷充值，最高加赠1288元宝",
+  "url": "https://pay.ds.163.com/activity/g55?channel=yydc_cps10.cczx&setId=648bc4f3de624c0001c3a246&wvFullScreen=true&wvStatusBarStyle=white"
+ },
+ {
+  "appKey": "pm02",
+  "name": "天谕手游",
+  "subTitle": "快捷充值，首充双倍",
+  "url": "https://pay.ds.163.com/activity/pm02?channel=yydc_cps10.cczx&setId=64d22b0281637d0001232409&wvFullScreen=true&wvStatusBarStyle=white"
+ },
+ {
+  "appKey": "g83",
+  "name": "荒野行动",
+  "subTitle": "每月首笔98折，加赠点券翻倍！",
+  "url": "https://pay.ds.163.com/activity/g83?channel=yydc_cps10.cczx&setId=64d0ace45236990001a95118&wvFullScreen=true&wvStatusBarStyle=white"
+ },
+ {
+  "appKey": "h37",
+  "name": "猎魂觉醒",
+  "subTitle": "官方充值入口",
+  "url": "https://pay.ds.163.com/activity/h37?channel=yydc_cps10.cczx&setId=665ecd7a147b874b322fff75&wvFullScreen=true&wvStatusBarStyle=white"
+ }
+]

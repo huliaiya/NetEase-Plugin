@@ -4,6 +4,7 @@ import renderUtil from '../utils/render.js'
 import { fetchRandomBg } from '../utils/randomBg.js'
 import rank from '../utils/rank.js'
 import { shotRecharge } from '../utils/payShot.js'
+import { findRechargeGame, rechargeListText } from '../utils/rechargeGames.js'
 import fs from 'node:fs'
 import path from 'node:path'
 import { PluginData } from '#components'
@@ -92,21 +93,34 @@ export class NetEaseStats extends plugin {
         { reg: '^#蛋仔战绩$', fnc: 'season' },
         { reg: '^#蛋仔周报$', fnc: 'weekly' },
         { reg: '^#蛋仔好友$', fnc: 'friends' },
-        { reg: '^#蛋仔充值活动$', fnc: 'recharge' }
+        { reg: '^#(蛋仔|光遇)充值活动$', fnc: 'recharge' },
+        { reg: '^#充值活动(\\s+.+)?$', fnc: 'recharge' }
       ]
     })
   }
 
   async recharge (e) {
+    const msg = String(e.msg || '').trim()
     try {
-      const buf = await shotRecharge()
-      const file = path.join(PluginData, 'recharge_activity.jpg')
+      if (msg === '#充值活动') {
+        return this.reply(`可查充值活动的游戏（发 #充值活动 游戏名 截图）：\n${rechargeListText()}`)
+      }
+      let game = null
+      if (msg === '#蛋仔充值活动') game = findRechargeGame('u5')
+      else if (msg === '#光遇充值活动') game = findRechargeGame('ma75')
+      else {
+        const m = msg.match(/^#充值活动\s+(.+)$/)
+        if (m) game = findRechargeGame(m[1])
+      }
+      if (!game) return this.reply('没找到这个游戏的充值活动，发 #充值活动 看可查列表。')
+      const buf = await shotRecharge(game.url)
+      const file = path.join(PluginData, `recharge_${game.appKey}.jpg`)
       fs.mkdirSync(PluginData, { recursive: true })
       fs.writeFileSync(file, buf)
       if (typeof segment !== 'undefined') return this.reply(segment.image(file))
       return this.reply(`[CQ:image,file=${file}]`)
     } catch (err) {
-      return this.reply(`获取蛋仔充值活动页失败：${err.message}`)
+      return this.reply(`获取充值活动页失败：${err.message}`)
     }
   }
 

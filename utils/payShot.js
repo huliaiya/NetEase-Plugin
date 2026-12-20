@@ -2,7 +2,7 @@ import puppeteer from 'puppeteer'
 import Config from '#components/Config.js'
 
 // 大神充值中心 → 蛋仔派对充值助手活动页（umi 单页应用，需要真浏览器跑 JS）
-const PAGE_URL = 'https://pay.ds.163.com/activity/u5'
+const DEFAULT_URL = 'https://pay.ds.163.com/activity/u5'
 const UA = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36'
 
 const sleep = ms => new Promise(r => setTimeout(r, ms))
@@ -22,18 +22,19 @@ async function getBrowser () {
   return g.promise
 }
 
-export async function shotRecharge () {
-  const cache = (globalThis.__gokPayShot ||= { buf: null, at: 0 })
+export async function shotRecharge (url = DEFAULT_URL) {
+  const caches = (globalThis.__gokPayShot ||= new Map())
+  const hit = caches.get(url)
   const mins = Number(Config.get('config', 'rechargeCacheMinutes', 10))
   const ttl = (Number.isFinite(mins) ? Math.max(0, mins) : 10) * 60 * 1000
-  if (cache.buf && ttl > 0 && Date.now() - cache.at < ttl) return cache.buf
+  if (hit && ttl > 0 && Date.now() - hit.at < ttl) return hit.buf
 
   const browser = await getBrowser()
   const page = await browser.newPage()
   try {
     await page.setUserAgent(UA)
     await page.setViewport({ width: 430, height: 932, deviceScaleFactor: 2, isMobile: true, hasTouch: true })
-    await page.goto(PAGE_URL, { waitUntil: 'networkidle2', timeout: 60000 })
+    await page.goto(url, { waitUntil: 'networkidle2', timeout: 60000 })
     await sleep(1200)
 
     // 列表是懒加载的：滚到底把后面的商品和图片都触发出来，直到高度不再变化
@@ -56,8 +57,8 @@ export async function shotRecharge () {
     await sleep(300)
 
     const buf = await page.screenshot({ fullPage: true, type: 'jpeg', quality: 92 })
-    cache.buf = buf
-    cache.at = Date.now()
+    if (caches.size >= 16) caches.delete(caches.keys().next().value)
+    caches.set(url, { buf, at: Date.now() })
     return buf
   } finally {
     await page.close().catch(() => {})

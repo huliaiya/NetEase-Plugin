@@ -26,7 +26,7 @@ export class NetEaseLogin extends plugin {
       event: 'message',
       priority: 90,
       rule: [
-        { reg: '^#网易扫码$', fnc: 'start' },
+        { reg: '^#网易登录$', fnc: 'start' },
         { reg: '^#网易登录状态$', fnc: 'status' }
       ]
     })
@@ -72,7 +72,7 @@ export class NetEaseLogin extends plugin {
       const s = sessions.get(qq)
       if (!s || Date.now() - s.startedAt > QR_TTL) {
         clearSession(qq)
-        await e.reply('二维码已过期，重新发 #网易扫码。').catch(() => {})
+        await e.reply('二维码已过期，重新发 #网易登录。').catch(() => {})
         return
       }
       try {

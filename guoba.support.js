@@ -66,7 +66,7 @@ export function supportGuoba () {
         },
         {
           component: 'Divider',
-          label: '推荐用 #网易扫码 登录，下面会自动填。手动填仅备用。'
+          label: '推荐用 #网易登录 登录，下面会自动填。手动填仅备用。'
         },
         {
           field: 'dashen.reportToken',

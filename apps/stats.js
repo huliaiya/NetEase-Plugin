@@ -117,7 +117,7 @@ export class NetEaseStats extends plugin {
     trend: (() => {
       const arr = d?.pvp_trend || []
       const mx = maxTrend(d)
-      const W = 700, H = 150, padX = 40, padY = 20
+      const W = 700, H = 200, padX = 45, padY = 45
       const n = arr.length || 1
       const pts = arr.map((pt, i) => ({
         ...pt,

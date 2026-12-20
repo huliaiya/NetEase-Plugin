@@ -159,6 +159,20 @@ export function supportGuoba () {
           component: 'Input',
           componentProps: { placeholder: '08:00' }
         },
+        {
+          field: 'config.autoCheckinNotify',
+          label: '签到结果发群',
+          bottomHelpMessage: '自动签到完成后把结果图发到群里（成功领了什么 / 失败原因都会列）。',
+          component: 'Switch',
+          componentProps: {}
+        },
+        {
+          field: 'config.autoCheckinNotifyGroup',
+          label: '通知群号',
+          bottomHelpMessage: '要发签到结果图的群号，留空则不发。',
+          component: 'Input',
+          componentProps: { placeholder: '群号' }
+        },
 
         { component: 'SOFT_GROUP_BEGIN', label: '高级' },
         {
@@ -198,9 +212,10 @@ export function supportGuoba () {
           const field = rest.join('.')
           if (!field) continue
           if (group === 'config') {
-            if (field === 'randomBg' || field === 'autoCheckin') value = value === true || value === 'true' || value === 1 || value === '1'
+            if (field === 'randomBg' || field === 'autoCheckin' || field === 'autoCheckinNotify') value = value === true || value === 'true' || value === 1 || value === '1'
             else if (numeric.has(field)) value = Math.max(0, Number(value) || 0)
             else if (field === 'appSignerUrl') value = String(value || '').trim().replace(/\/+$/, '')
+            else if (field === 'autoCheckinNotifyGroup') value = String(value || '').trim()
             else if (field === 'autoCheckinTime') value = /^([01]?\d|2[0-3]):[0-5]\d$/.test(String(value || '').trim()) ? String(value).trim() : '08:00'
             else if (field === 'gameId') value = value === 'ma75' ? 'ma75' : 'u5'
             Config.modify('config', field, value)

@@ -4,6 +4,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { PluginData } from '#components'
 import Config from '#components/Config.js'
+import { renderImage } from '../utils/offRender.js'
 
 const SIGNIN_URL = 'https://god-exp.gameyw.netease.com/v1/exp/user/square/signIn'
 
@@ -39,11 +40,49 @@ function dayKey () {
 async function autoSignOne (target) {
   try {
     const json = await appPost(SIGNIN_URL, { squareId: target.squareId }, { squareId: target.squareId })
-    if (json.code === 200) return '签到成功'
-    if (json.code === 40951) return '今日已签到'
-    return `失败：${json.errmsg || json.code || '未知错误'}`
+    if (json.code === 200) {
+      const r = json.result || {}
+      const parts = []
+      if (r.changeExp != null) parts.push(`经验 +${r.changeExp}`)
+      if (r.completeCount != null) parts.push(`累计签到 ${r.completeCount} 次`)
+      if (r.ranking != null) parts.push(`排名 ${r.ranking}`)
+      return { name: target.name, ok: true, detail: parts.join(' · ') || '签到成功' }
+    }
+    if (json.code === 40951) return { name: target.name, ok: true, detail: '今天已经签到过了' }
+    return { name: target.name, ok: false, reason: json.errmsg || `code=${json.code}` }
   } catch (err) {
-    return `失败：${err?.message || err}`
+    return { name: target.name, ok: false, reason: err?.message || String(err) }
+  }
+}
+
+function autoResultText (results) {
+  return results.map(r => r.ok ? `${r.name}: ${r.detail}` : `${r.name}: 失败 ${r.reason}`).join(' | ')
+}
+
+async function notifyAutoCheckin (results) {
+  if (Config.get('config', 'autoCheckinNotify', true) === false) return
+  const groupId = String(Config.get('config', 'autoCheckinNotifyGroup', '') || '').trim()
+  if (!groupId) return
+  const d = new Date()
+  const dateText = `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`
+  const success = results.filter(r => r.ok).map(r => ({ name: r.name, detail: r.detail }))
+  const failed = results.filter(r => !r.ok).map(r => ({ name: r.name, reason: r.reason }))
+  let msg = null
+  try {
+    msg = await renderImage('checkin/auto', { dateText, success, failed })
+  } catch (err) {
+    globalThis.logger?.warn?.(`[网易自动签到] 渲染失败，回退文字：${err?.message || err}`)
+  }
+  if (!msg) {
+    const lines = [`每日自动签到（${dateText}）`]
+    success.forEach(s => lines.push(`✓ ${s.name}：${s.detail}`))
+    failed.forEach(f => lines.push(`✗ ${f.name}：${f.reason}`))
+    msg = lines.join('\n')
+  }
+  try {
+    await Bot.pickGroup(groupId).sendMsg(msg)
+  } catch (err) {
+    globalThis.logger?.warn?.(`[网易自动签到] 发送群通知失败：${err?.message || err}`)
   }
 }
 
@@ -59,15 +98,16 @@ async function autoCheckinTick () {
   const sess = await signerSession()
   if (!sess || !sess.ok || !sess.hasUrsToken) return
   const results = []
-  for (const t of [TARGETS.dz, TARGETS.sky]) results.push(`${t.name}: ${await autoSignOne(t)}`)
-  const ok = results.some(r => r.includes('签到成功') || r.includes('已签到'))
+  for (const t of [TARGETS.dz, TARGETS.sky]) results.push(await autoSignOne(t))
+  const ok = results.some(r => r.ok)
   if (ok) {
     state.lastDate = dayKey()
     state.at = Date.now()
-    state.result = results.join(' | ')
+    state.result = autoResultText(results)
     writeAutoState(state)
+    await notifyAutoCheckin(results)
   }
-  globalThis.logger?.mark?.(`[网易自动签到] ${results.join(' | ')}`)
+  globalThis.logger?.mark?.(`[网易自动签到] ${autoResultText(results)}`)
 }
 
 function ensureAutoCheckinTimer () {

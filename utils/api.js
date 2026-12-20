@@ -36,12 +36,19 @@ function glHeaders () {
  * 第二步的 a19 大数据接口只认这个，不需要 GL 签名头。
  */
 async function getReportToken (binding, type = 'weekly') {
-  const key = `reportToken:${binding.roleId}:${type}`
+  const key = `reportToken:${binding._owner || 'global'}:${binding.roleId}:${type}`
   const hit = cache.get(key)
   if (hit && Date.now() - hit.at < REPORT_TOKEN_TTL) return hit.data
 
   const c = cfg()
-  // 扫码登录已经换好的战绩 token + dts，直接用（网页协议换的，通用）
+  // 优先用当前用户自己扫码存的凭据（按 QQ 隔离，各用各的）
+  const own = binding?._creds
+  if (own?.reportToken && own?.dts) {
+    const data = { token: own.reportToken, dts: own.dts }
+    cache.set(key, { at: Date.now(), data })
+    return data
+  }
+  // 回落全局配置（主人账号 / 手动填的）
   if (c.dashen?.reportToken && c.dashen?.dts) {
     const data = { token: c.dashen.reportToken, dts: c.dashen.dts }
     cache.set(key, { at: Date.now(), data })
@@ -121,7 +128,7 @@ async function callTemplate (name, binding, ctx) {
 export async function call (name, binding, opts = {}) {
   const c = cfg()
   const ttl = Number(c.cacheMinutes || 10) * 60 * 1000
-  const key = `${name}:${binding.roleId}`
+  const key = `${name}:${binding._owner || 'global'}:${binding.roleId}`
   if (!opts.noCache && ttl > 0) {
     const hit = cache.get(key)
     if (hit && Date.now() - hit.at < ttl) return hit.data

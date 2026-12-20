@@ -6,7 +6,7 @@ import { readYamlFile, writeYamlFile, ensureFile } from './yamlUtils.js'
 const BIND_FILE = path.join(PluginData, 'Bindings.yaml')
 
 // 绑定表结构：
-// { [QQ号]: { list: [ { roleId, uid, nickname, avatar } ], current: 0 } }
+// { [QQ号]: { list: [ { roleId, uid, nickname, avatar, game, appKey, server } ], current: 0, creds: {...} } }
 
 function all () {
   ensureFile(BIND_FILE, {})
@@ -23,9 +23,13 @@ export function listBindings (qq) {
 }
 
 export function getBinding (qq, index) {
-  const list = listBindings(qq)
-  const i = Number.isInteger(index) ? index : (all()[String(qq)]?.current ?? 0)
-  return list[i] || null
+  const entry = all()[String(qq)]
+  const list = entry?.list || []
+  const i = Number.isInteger(index) ? index : (entry?.current ?? 0)
+  const b = list[i]
+  if (!b) return null
+  // 带上 owner 与本人凭据供 api 层按用户隔离使用
+  return { ...b, _owner: String(qq), _creds: entry?.creds || null }
 }
 
 export function currentIndex (qq) {
@@ -55,6 +59,19 @@ export function switchBinding (qq, index) {
   return list[index]
 }
 
+/** 保存某用户的登录凭据（按 QQ 隔离，各用各的 token） */
+export function setCreds (qq, creds) {
+  const data = all()
+  const key = String(qq)
+  if (!data[key]) data[key] = { list: [], current: 0 }
+  data[key].creds = creds
+  save(data)
+}
+
+export function getCreds (qq) {
+  return all()[String(qq)]?.creds || null
+}
+
 export function removeBinding (qq, index) {
   const data = all()
   const key = String(qq)
@@ -66,4 +83,4 @@ export function removeBinding (qq, index) {
   return true
 }
 
-export default { listBindings, getBinding, currentIndex, addBinding, switchBinding, removeBinding }
+export default { listBindings, getBinding, currentIndex, addBinding, switchBinding, setCreds, getCreds, removeBinding }

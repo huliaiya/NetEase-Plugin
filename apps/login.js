@@ -99,11 +99,14 @@ export class NetEaseLogin extends plugin {
       const cred = await dashenLogin.finish(uuid)
       sessions.delete(qq)
 
-      // 保存登录凭据
-      Config.modify('config', 'dashen.reportToken', cred.reportToken)
-      Config.modify('config', 'dashen.dts', cred.dts)
-      Config.modify('config', 'dashen.glUid', cred.glUid)
-      Config.modify('config', 'dashen.cookie', cred.cookie)
+      // 登录凭据按用户隔离保存（各人用各人的 token）
+      authStore.setCreds(qq, {
+        reportToken: cred.reportToken,
+        dts: cred.dts,
+        glUid: cred.glUid,
+        cookie: cred.cookie,
+        loginAt: Date.now()
+      })
 
       // 自动绑定账号下所有游戏角色
       let bound = 0
@@ -131,9 +134,12 @@ export class NetEaseLogin extends plugin {
   }
 
   status () {
+    const qq = String(this.e.user_id)
+    const creds = authStore.getCreds(qq)
     const c = Config.get('config', 'dashen', {}) || {}
-    const filled = ['reportToken', 'glUid', 'cookie'].filter(k => c[k])
-    const list = authStore.listBindings(this.e.user_id)
-    return this.reply(`登录配置：${filled.length ? filled.join(' / ') + ' 已填' : '均未配置'}\n已绑定角色：${list.length} 个\n扫码会话：${sessions.size} 个进行中`)
+    const logged = Boolean(creds?.reportToken || (c.reportToken && c.dts))
+    const list = authStore.listBindings(qq)
+    const games = [...new Set(list.map(b => b.game).filter(Boolean))].join('、')
+    return this.reply(`登录状态：${logged ? '已登录' : '未登录'}\n已绑定角色：${list.length} 个${games ? `（${games}）` : ''}\n扫码会话：${sessions.size} 个进行中`)
   }
 }

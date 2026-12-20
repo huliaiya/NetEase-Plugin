@@ -50,6 +50,9 @@ cd ./plugins/NetEase-Plugin && pnpm install
 
 ## 配置方式
 
+**多用户隔离**：每个人 `#网易登录` 后，登录凭据和绑定的游戏角色都按自己的 QQ / openid 分开存。
+TRSS 框架把官方机器人和 OneBot 的用户标识统一映射成 `e.user_id`，两种适配器都支持；A 扫码绑定只影响 A，不会串到 B。
+
 两种方式改配置，效果一样：
 
 1. **锅巴面板**（推荐）：装了 guoba-plugin-next 的话，在面板「网易游戏插件」里可视化修改所有设置，敏感字段（token/Cookie）自动打码。

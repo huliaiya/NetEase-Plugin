@@ -108,7 +108,7 @@ export class NetEaseStats extends plugin {
         try {
           const bgUrl = await fetchRandomBg()
           const data = buildData ? buildData(d) : { d }
-          await e.runtime.render('NetEase-Plugin', tpl, { ...data, bgUrl })
+          await e.runtime.render('NetEase-Plugin', tpl, { ...data, bgUrl, imgType: 'png' })
           return true
         } catch (renderErr) {
           globalThis.logger?.warn?.(`[蛋仔战绩] 渲染失败，回退文字：${renderErr?.message || renderErr}`)

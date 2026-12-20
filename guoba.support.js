@@ -130,6 +130,15 @@ export function supportGuoba () {
           component: 'InputPassword'
         },
 
+        { component: 'SOFT_GROUP_BEGIN', label: '签名服务' },
+        {
+          field: 'config.appSignerUrl',
+          label: '签名服务地址',
+          bottomHelpMessage: '手机端「大神签名服务」App 的 HTTP 地址，如 http://192.168.1.6:18801（浏览器打开可看状态页与日志）。',
+          component: 'Input',
+          componentProps: { placeholder: 'http://192.168.1.6:18801' }
+        },
+
         { component: 'SOFT_GROUP_BEGIN', label: '高级' },
         {
           field: 'dashen.glVersion',
@@ -170,6 +179,7 @@ export function supportGuoba () {
           if (group === 'config') {
             if (field === 'randomBg') value = value === true || value === 'true' || value === 1 || value === '1'
             else if (numeric.has(field)) value = Math.max(0, Number(value) || 0)
+            else if (field === 'appSignerUrl') value = String(value || '').trim().replace(/\/+$/, '')
             Config.modify('config', field, value)
           } else if (group === 'dashen') {
             Config.modify('config', `dashen.${field}`, value)

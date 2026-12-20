@@ -44,3 +44,6 @@ randomBg: true
 
 # 光·遇王国日记 token（大神 App 抓包 /v1/app/gameData/ma75/getToken 的返回值）
 skyToken: ''
+
+# 大神签名服务地址（手机端「大神签名服务」App，锅巴面板可改）
+appSignerUrl: 'http://192.168.1.6:18801'

@@ -124,7 +124,7 @@ export class NetEaseStats extends plugin {
         const x = padX + i * (W - 2 * padX) / Math.max(1, n - 1)
         const y = top + (H - top - bottom) * (1 - v / mx)
         let mark = null
-        if ([0, 3, 6].includes(i) && pt.value != null && pt.value !== '') {
+        if (pt.value != null && pt.value !== '') {
           const ri = (Number(pt.value) >= 28 && pt.score != null) ? rank.byScore(pt.score) : rank.byLevel(pt.value)
           if (ri.name) mark = { name: ri.name, icon: ri.icon, align: i === 0 ? 'l' : (i === n - 1 ? 'r' : 'c') }
         }

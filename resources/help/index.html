@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    width: 760px;
+    padding: 40px 44px;
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+    background: linear-gradient(135deg, #fff8e1 0%, #fce4ec 100%);
+    color: #333;
+  }
+  .card {
+    background: #fff;
+    border-radius: 20px;
+    padding: 34px 38px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.08);
+  }
+  .header { display: flex; align-items: center; gap: 16px; margin-bottom: 8px; }
+  .logo {
+    width: 58px; height: 58px; border-radius: 50%;
+    background: linear-gradient(135deg, #ffca28, #ff7043);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 30px;
+  }
+  h1 { font-size: 30px; color: #e65100; }
+  .sub { color: #999; font-size: 14px; margin: 4px 0 26px; }
+  .group { margin-bottom: 22px; }
+  .group-title {
+    font-size: 15px; font-weight: 700; color: #fff;
+    background: linear-gradient(90deg, #ffb74d, #ff8a65);
+    display: inline-block; padding: 5px 16px; border-radius: 20px;
+    margin-bottom: 12px;
+  }
+  .row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 9px 4px; border-bottom: 1px dashed #eee;
+  }
+  .cmd {
+    font-family: Consolas, monospace; font-size: 15px;
+    color: #d84315; font-weight: 600;
+  }
+  .desc { font-size: 14px; color: #666; }
+  .foot { text-align: center; color: #bbb; font-size: 12px; margin-top: 24px; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <div class="logo">🥚</div>
+      <h1>网易游戏插件</h1>
+    </div>
+    <div class="sub">通过网易大神查询战绩 · 赛季 · 周报 · 好友　|　作者 huli</div>
+
+    {{ each groups group }}
+    <div class="group">
+      <div class="group-title">{{ group.title }}</div>
+      {{ each group.items item }}
+      <div class="row">
+        <span class="cmd">{{ item.cmd }}</span>
+        <span class="desc">{{ item.desc }}</span>
+      </div>
+      {{ /each }}
+    </div>
+    {{ /each }}
+
+    <div class="foot">#网易帮助 · NetEase-Plugin</div>
+  </div>
+</body>
+</html>

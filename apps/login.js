@@ -213,7 +213,6 @@ export class NetEaseLogin extends plugin {
       lines.push('过期天数：未知（重新 #网易登录 扫码后可读取 cookie 过期时间）')
     }
     lines.push(`已绑定角色：${list.length} 个${games ? `（${games}）` : ''}`)
-    lines.push(`扫码会话：${sessions.size} 个进行中`)
     return this.reply(lines.join('\n'))
   }
 }

@@ -29,29 +29,35 @@
   .tabs { display:flex; gap:8px; margin:0 18px 14px; position:relative; z-index:1; }
   .tab { flex:1; text-align:center; font-size:19px; font-weight:800; padding:9px 0; border-radius:12px; background:rgba(255,255,255,.55); color:#5a6b9c; }
   .tab.on { background:linear-gradient(90deg,#7de0c0,#5cc8e8); color:#fff; box-shadow:0 4px 12px rgba(90,200,180,.4); }
-  .season-card { position:relative; width:580px; height:486px; margin:0 auto 16px; background:url("{{_res_path}}gok/bg-seasons.bde91280.png") no-repeat center/100% 100%; }
-  .season-card-inner { position:absolute; inset:0; transform:rotate(-2deg); }
-  .season-label { position:absolute; left:13%; top:8%; background:#fff; color:#3a3f5c; font-size:20px; font-weight:800; padding:6px 20px; border-radius:14px 14px 14px 4px; box-shadow:0 3px 8px rgba(0,0,0,.12); }
-  .season-avatar { position:absolute; left:50%; top:15%; transform:translateX(-50%) rotate(-12deg); width:110px; height:110px; object-fit:contain; }
-  .rank-badge { position:absolute; left:50%; top:42%; transform:translateX(-50%); background:#2f2b4a; color:#fff; font-size:26px; font-weight:900; padding:8px 28px; border-radius:22px; white-space:nowrap; box-shadow:0 4px 12px rgba(0,0,0,.2); }
-  .season-nums { position:absolute; left:8%; right:20%; bottom:9%; display:flex; justify-content:space-around; }
-  .season-nums .n { font-size:38px; font-weight:900; color:#3a3f5c; text-align:center; }
-  .season-nums .l { font-size:17px; color:#6a6f88; margin-top:2px; text-align:center; }
-  .season-label { position:absolute; left:14%; top:9%; background:#fff; color:#3a3f5c; font-size:20px; font-weight:800; padding:6px 20px; border-radius:14px 14px 14px 4px; box-shadow:0 3px 8px rgba(0,0,0,.12); }
-  .season-avatar { position:absolute; left:50%; top:20%; transform:translateX(-50%); width:96px; height:96px; object-fit:contain; }
-  .badge-icon { width:34px; height:34px; object-fit:contain; vertical-align:middle; margin-right:6px; }
-
-  .rank-badge { position:absolute; left:50%; top:44%; transform:translateX(-50%); background:#2f2b4a; color:#fff; font-size:24px; font-weight:900; padding:8px 26px; border-radius:22px; white-space:nowrap; box-shadow:0 4px 12px rgba(0,0,0,.2); }
-  .season-nums { position:absolute; left:10%; right:22%; bottom:11%; display:flex; justify-content:space-around; }
-  .season-nums .n { font-size:34px; font-weight:900; color:#3a3f5c; text-align:center; }
-  .season-nums .l { font-size:16px; color:#6a6f88; margin-top:2px; text-align:center; }
+  .season-block { position:relative; width:718px; height:600px; margin:0 auto 14px; background:url("{{_res_path}}gok/bg-seasons.bde91280.png") no-repeat 50%/100%; }
+  .season-card { position:absolute; left:56px; top:98px; width:472px; height:418px; transform:rotate(-6deg); }
+  .season-name-wrap { display:flex; align-items:center; justify-content:center; margin-left:18px; margin-top:18px; width:183px; height:40px; padding-left:20px; padding-right:10px; }
+  .season-name { color:#2f3346; font-size:24px; max-width:140px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .season-arrow { width:20px; height:20px; margin-left:8px; flex-shrink:0; }
+  .level-wrap { position:relative; display:flex; flex-direction:column; align-items:center; width:220px; height:160px; margin:20px auto 50px; }
+  .level { width:140px; height:140px; background:no-repeat 50%/cover; }
+  .level-row { position:absolute; bottom:4px; left:26px; right:26px; height:56px; background:url("{{_res_path}}gok/season-badge.png") no-repeat 0 0/100%; display:flex; justify-content:flex-end; }
+  .level-text { position:relative; width:56px; height:61px; line-height:61px; text-align:center; font-size:54px; color:#fff; -webkit-text-stroke:4px #211f3d; }
+  .level-text::before { content:attr(data-t); position:absolute; left:0; top:0; width:100%; -webkit-text-stroke:0; color:#fff; }
+  .level-phoenix { position:absolute; bottom:4px; width:264px; height:68px; background:url("{{_res_path}}gok/season-phoenix.png") no-repeat 50%/100%; display:flex; justify-content:center; padding-top:24px; }
+  .level-phoenix-text { color:#fff; font-size:24px; line-height:34px; width:264px; text-align:center; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .box-row { display:flex; width:408px; margin-left:48px; }
+  .box { display:flex; flex-direction:column; align-items:center; padding:16px 0; width:128px; }
+  .box-value { font-size:32px; color:#403f5a; }
+  .box-label { font-size:22px; color:#9d9dae; line-height:24px; padding-top:4px; }
+  .season-tip { position:absolute; bottom:20px; left:0; right:0; text-align:center; color:#63636d; font-size:20px; }
   .panel { margin:0 18px 14px; background:rgba(255,255,255,.9); border-radius:18px; padding:16px 18px; box-shadow:0 6px 16px rgba(40,90,160,.12); }
   .panel h2 { font-size:20px; color:#3a3f5c; margin-bottom:12px; border-left:5px solid #5cc8e8; padding-left:10px; }
-  .chart { position:relative; height:250px; margin:6px 4px 0; }
-  .trend-name { font-size:15px; font-weight:800; color:#5a6b9c; text-align:center; white-space:nowrap; }
-  .trend-lvl-icon { width:40px; height:40px; object-fit:contain; }
-  .cap { font-size:13px; color:#9aa5bd; margin-top:2px; }
-  .trend-date { font-size:13px; fill:#9aa5bd; }
+  .chart { position:relative; margin:2px 0 0; }
+  .chart svg { display:block; width:100%; height:auto; }
+  .mp { position:absolute; width:0; height:0; }
+  .mp-icon { position:absolute; left:-20px; top:-20px; width:40px; height:40px; object-fit:contain; }
+  .mp-name { position:absolute; bottom:26px; white-space:nowrap; font-size:15px; font-weight:700; color:#5e7191; }
+  .mp-name.c { left:0; transform:translateX(-50%); }
+  .mp-name.l { left:0; }
+  .mp-name.r { left:0; transform:translateX(-100%); }
+  .xls { position:relative; height:22px; margin-top:2px; }
+  .xl { position:absolute; top:0; transform:translateX(-50%); font-size:14px; color:#5e7191; white-space:nowrap; }
   .review-row { display:flex; justify-content:space-between; font-size:16px; padding:7px 4px; border-bottom:1px solid #eef3fa; }
   .friend-row { display:flex; align-items:center; gap:12px; padding:9px 12px; margin-bottom:6px; border-radius:12px; font-size:16px; background:rgba(120,170,230,.18); }
   .friend-row.r1 { background:linear-gradient(90deg,#ffe082,#ffecb3); }
@@ -80,35 +86,45 @@
     <div class="trend"><span class="lv">赛季潮流度</span><div class="num">{{ d.season_trend_degree ?? '-' }}</div></div>
   </div>
   <div class="tabs"><div class="tab on">赛季数据</div><div class="tab">好友数据</div><div class="tab">数据周报</div></div>
-  <div class="season-card">
-    <div class="season-card-inner"><div class="season-label">异界大冒险 ⌄</div>
-    {{ if seasonRank.icon }}<img class="season-avatar" src="{{_res_path}}{{ seasonRank.icon }}">{{ /if }}
-    <div class="rank-badge">赛季最高 {{ seasonRank.name || (d.max_pvp_level ?? '-') }}</div>
-    <div class="season-nums">
-      <div><div class="n">{{ d.party_num ?? '-' }}</div><div class="l">派对次数</div></div>
-      <div><div class="n">{{ d.champion_num ?? '-' }}</div><div class="l">夺冠次数</div></div>
-      <div><div class="n">{{ d.endgame_num ?? '-' }}</div><div class="l">终局派对</div></div>
-    </div>
-  </div></div>
-  {{ if trend && trend.points && trend.points.length }}
-  <div class="panel"><h2>段位趋势</h2><div class="chart">
-    <svg viewBox="0 0 {{ trend.W }} {{ trend.H }}" width="100%" height="200">
-      <line x1="30" y1="20" x2="30" y2="135" stroke="#d8e6f5" stroke-width="2"/>
-      <polyline points="{{ trend.line }}" fill="none" stroke="#4aa8e0" stroke-width="3" stroke-linejoin="round"/>
-      {{ each trend.points pt }}
-      <circle cx="{{ pt.x }}" cy="{{ pt.y }}" r="5" fill="#4aa8e0" stroke="#fff" stroke-width="2"/>
-      {{ if pt.rankInfo.icon }}<image href="{{_res_path}}{{ pt.rankInfo.icon }}" x="{{ pt.x-24 }}" y="{{ pt.y-24 }}" width="48" height="48" preserveAspectRatio="xMidYMid meet"/>{{ /if }}
-      {{ if pt.rankInfo.name }}<text x="{{ pt.x }}" y="{{ pt.y-30 }}" text-anchor="middle" font-size="14" font-weight="800" fill="#5a6b9c">{{ pt.rankInfo.name }}</text>{{ /if }}
-      {{ /each }}
-    </svg>
-    <div style="display:flex;justify-content:space-between;margin:4px 20px 0;">
-      {{ each trend.points pt }}
-      <div style="text-align:center;width:60px;">
-        <div class="cap">{{ pt.date || '-' }}</div>
+  <div class="season-block">
+    <div class="season-card">
+      <div class="season-name-wrap">
+        <span class="season-name">异界大冒险</span>
+        <img class="season-arrow" src="{{_res_path}}gok/season-arrow.png">
       </div>
+      {{ if seasonRank.icon }}
+      <div class="level-wrap">
+        <div class="level" style="background-image:url({{_res_path}}{{ seasonRank.icon }})"></div>
+        {{ if seasonRank.isPhoenix }}
+        <div class="level-phoenix"><span class="level-phoenix-text">{{ seasonRank.name }}（{{ seasonRank.score }}）</span></div>
+        {{ else }}
+        <div class="level-row"><span class="level-text" data-t="{{ seasonRank.shortName }}">{{ seasonRank.shortName }}</span></div>
+        {{ /if }}
+      </div>
+      {{ /if }}
+      <div class="box-row">
+        <div class="box"><div class="box-value">{{ d.party_num ?? '-' }}</div><div class="box-label">派对次数</div></div>
+        <div class="box"><div class="box-value">{{ d.champion_num ?? '-' }}</div><div class="box-label">夺冠次数</div></div>
+        <div class="box"><div class="box-value">{{ d.endgame_num ?? '-' }}</div><div class="box-label">终局派对</div></div>
+      </div>
+    </div>
+    <div class="season-tip">仅供参考，具体请以游戏内为准</div>
+  </div>
+  {{ if trend && trend.points && trend.points.length }}
+  <div class="panel"><h2>段位趋势</h2>
+    <div class="chart">
+      <svg viewBox="0 0 {{ trend.W }} {{ trend.H }}" width="100%" height="{{ trend.H }}">
+        <polyline points="{{ trend.line }}" fill="none" stroke="#29D8D8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+        {{ each trend.points pt }}<circle cx="{{ pt.x }}" cy="{{ pt.y }}" r="3" fill="#29D8D8" stroke="#fff" stroke-width="1.5"/>{{ /each }}
+      </svg>
+      {{ each trend.points pt }}
+      {{ if pt.mark }}<div class="mp" style="left:{{ pt.xp }}%;top:{{ pt.yp }}%"><div class="mp-name {{ pt.mark.align }}">{{ pt.mark.name }}</div><img class="mp-icon" src="{{_res_path}}{{ pt.mark.icon }}"></div>{{ /if }}
       {{ /each }}
     </div>
-  </div></div>
+    <div class="xls">
+      {{ each trend.points pt }}<span class="xl" style="left:{{ pt.xp }}%">{{ pt.date || '' }}</span>{{ /each }}
+    </div>
+  </div>
   {{ /if }}
   {{ if d.party_review && d.party_review.length }}
   <div class="panel"><h2>派对回顾 · 近7日数据</h2>

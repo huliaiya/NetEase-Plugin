@@ -56,4 +56,28 @@ export function friendRank (fr) {
   return { name: low.name, icon: low.icon, score: (score != null && score !== '') ? Number(score) : null }
 }
 
-export default { byLevel, byScore, friendRank }
+
+/** 赛季最高段位：官方逻辑（<28 查 levelInfoMap；>=28 按分数查 highestRankList，>=2500 为凤凰蛋） */
+export function seasonRank (level, score) {
+  load()
+  const lv = Number(level)
+  if (!Number.isFinite(lv)) return { name: '', shortName: '', icon: '', isPhoenix: false, score: null }
+  if (lv < 28) {
+    const it = cfgCache.levelInfoMap?.[String(lv)]
+    if (!it) return { name: '', shortName: '', icon: '', isPhoenix: false, score: null }
+    return { name: it.name, shortName: it.name.split('蛋').pop(), icon: iconPath(it.icon), isPhoenix: false, score: null }
+  }
+  const sc = Number(score)
+  const hit = (cfgCache.highestRankList || []).find(r => sc >= r.range[0] && sc <= r.range[1])
+  if (!hit) return { name: '', shortName: '', icon: '', isPhoenix: false, score: Number.isFinite(sc) ? sc : null }
+  const isPhoenix = sc >= 2500
+  return {
+    name: hit.name,
+    shortName: isPhoenix ? hit.name : hit.name.split('蛋').pop(),
+    icon: iconPath(hit.icon),
+    isPhoenix,
+    score: Number.isFinite(sc) ? sc : null
+  }
+}
+
+export default { byLevel, byScore, friendRank, seasonRank }

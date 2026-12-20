@@ -113,19 +113,24 @@ export class NetEaseStats extends plugin {
   season (e) { return this.query(e, 'role', '蛋仔派对赛季战绩', roleView, 'stats/index', d => ({
     d: { ...d, party_review: (d?.party_review || []).slice(0, 6) },
     friends: (d?.friend_rank || []).slice(0, 6).map(fr => ({ ...fr, rankInfo: rank.friendRank(fr), medal: ["gold","silver","bronze"][Number(fr.index)-1] || "" })),
-    seasonRank: rank.byLevel(d?.max_pvp_level),
+    seasonRank: rank.seasonRank(d?.max_pvp_level, d?.max_pvp_level_score),
     trend: (() => {
       const arr = d?.pvp_trend || []
       const mx = maxTrend(d)
-      const W = 700, H = 200, padX = 45, padY = 45
+      const W = 728, H = 240, padX = 34, top = 66, bottom = 14
       const n = arr.length || 1
-      const pts = arr.map((pt, i) => ({
-        ...pt,
-        rankInfo: rank.byLevel(pt.value),
-        x: padX + i * (W - 2 * padX) / Math.max(1, n - 1),
-        y: padY + (H - 2 * padY) * (1 - (Number(pt.value) || 0) / mx)
-      }))
-      return { points: pts, line: pts.map(p => `${p.x},${p.y}`).join(' '), W, H }
+      const pts = arr.map((pt, i) => {
+        const v = Number(pt.value) || 0
+        const x = padX + i * (W - 2 * padX) / Math.max(1, n - 1)
+        const y = top + (H - top - bottom) * (1 - v / mx)
+        let mark = null
+        if ([0, 3, 6].includes(i) && pt.value != null && pt.value !== '') {
+          const ri = (Number(pt.value) >= 28 && pt.score != null) ? rank.byScore(pt.score) : rank.byLevel(pt.value)
+          if (ri.name) mark = { name: ri.name, icon: ri.icon, align: i === 0 ? 'l' : (i === n - 1 ? 'r' : 'c') }
+        }
+        return { ...pt, x, y, xp: (x / W * 100).toFixed(2), yp: (y / H * 100).toFixed(2), mark }
+      })
+      return { points: pts, line: pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' '), W, H }
     })(),
     maxTrend: maxTrend(d)
   })) }

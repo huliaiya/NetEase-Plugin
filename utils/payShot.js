@@ -5,6 +5,8 @@ const PAGE_URL = 'https://pay.ds.163.com/activity/u5'
 const UA = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36'
 const CACHE_MS = 10 * 60 * 1000
 
+const sleep = ms => new Promise(r => setTimeout(r, ms))
+
 async function getBrowser () {
   const g = (globalThis.__gokPayBrowser ||= { promise: null })
   if (g.promise) {
@@ -20,20 +22,51 @@ async function getBrowser () {
   return g.promise
 }
 
-export async function shotRecharge () {
-  const cache = (globalThis.__gokPayShot ||= { buf: null, at: 0 })
-  if (cache.buf && Date.now() - cache.at < CACHE_MS) return cache.buf
+function parseCookies (cookie) {
+  return String(cookie || '').split(';').map(s => s.trim()).filter(Boolean).flatMap(kv => {
+    const i = kv.indexOf('=')
+    if (i <= 0) return []
+    return [{ name: kv.slice(0, i), value: kv.slice(i + 1), domain: '.163.com', path: '/' }]
+  })
+}
+
+export async function shotRecharge (cookie = '') {
+  const caches = (globalThis.__gokPayShot ||= new Map())
+  const hit = caches.get(cookie)
+  if (hit && Date.now() - hit.at < CACHE_MS) return hit.buf
 
   const browser = await getBrowser()
   const page = await browser.newPage()
   try {
     await page.setUserAgent(UA)
     await page.setViewport({ width: 430, height: 932, deviceScaleFactor: 2, isMobile: true, hasTouch: true })
+    const cookies = parseCookies(cookie)
+    if (cookies.length) await page.setCookie(...cookies)
     await page.goto(PAGE_URL, { waitUntil: 'networkidle2', timeout: 60000 })
-    await new Promise(r => setTimeout(r, 1500))
+    await sleep(1200)
+
+    // 列表是懒加载的：滚到底把后面的商品和图片都触发出来，直到高度不再变化
+    let last = -1
+    for (let i = 0; i < 8; i++) {
+      await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
+      await sleep(800)
+      const h = await page.evaluate(() => document.body.scrollHeight)
+      if (h === last) break
+      last = h
+    }
+    await page.evaluate(async () => {
+      await Promise.all([...document.images].map(img => (img.complete ? null : new Promise(res => {
+        img.addEventListener('load', res, { once: true })
+        img.addEventListener('error', res, { once: true })
+        setTimeout(res, 5000)
+      }))))
+    })
+    await page.evaluate(() => window.scrollTo(0, 0))
+    await sleep(300)
+
     const buf = await page.screenshot({ fullPage: true, type: 'jpeg', quality: 92 })
-    cache.buf = buf
-    cache.at = Date.now()
+    if (caches.size >= 8) caches.delete(caches.keys().next().value)
+    caches.set(cookie, { buf, at: Date.now() })
     return buf
   } finally {
     await page.close().catch(() => {})

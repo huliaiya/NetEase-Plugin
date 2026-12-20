@@ -92,7 +92,8 @@ export class NetEaseStats extends plugin {
 
   async recharge (e) {
     try {
-      const buf = await shotRecharge()
+      const creds = authStore.getCreds(e.user_id)
+      const buf = await shotRecharge(creds?.cookie || '')
       const file = path.join(PluginData, 'recharge_activity.jpg')
       fs.mkdirSync(PluginData, { recursive: true })
       fs.writeFileSync(file, buf)

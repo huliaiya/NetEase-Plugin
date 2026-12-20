@@ -87,9 +87,9 @@ export async function fetchSkyDiary (binding, creds) {
     .map(m => ({ name: m.name, icon: m.icon, got: gotSet.has(m.content) }))
   const seasonMedals = medals.filter(m => m.ext.medalType === 'TRAVELER_SEASON')
     .map(m => ({ name: m.name, icon: m.icon, got: gotSet.has(m.content) }))
-  const seasonPics = medals.filter(m => m.ext.medalType === 'SEASON_PICTURE' && m.ext.season === seasonCode)
-    .map(m => ({ name: m.name, icon: m.icon, got: gotSet.has(m.content) }))
-  const seasonName = (seasonPics[0] || seasonMedals.find(m => m.ext.season === seasonCode) || {}).ext?.seasonName || ''
+  const seasonPicRaw = medals.filter(m => m.ext.medalType === 'SEASON_PICTURE' && m.ext.season === seasonCode)
+  const seasonPics = seasonPicRaw.map(m => ({ name: m.name, icon: m.icon, got: gotSet.has(m.content) }))
+  const seasonName = seasonPicRaw[0]?.ext?.seasonName || ''
 
   return {
     header: {

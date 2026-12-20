@@ -154,7 +154,8 @@ export function supportGuoba () {
       },
       setConfigData (data, { Result } = {}) {
         const numeric = new Set(['cacheMinutes', 'defaultIndex', 'trendMaxPoints', 'reviewLimit', 'rankLimit', 'matchLimit', 'friendListHeight', 'rechargeCacheMinutes'])
-        for (const [key, value] of Object.entries(data || {})) {
+        for (const [key, rawValue] of Object.entries(data || {})) {
+          let value = rawValue
           // 掩码值 = 用户没改，跳过不写
           if (typeof value === 'string' && value.includes('...')) continue
           const [group, ...rest] = key.split('.')

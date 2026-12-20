@@ -40,6 +40,15 @@ async function postJson (url, body) {
 
 const WEEK = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
 
+let wingCfgCache = null
+async function getWingConfig () {
+  if (wingCfgCache && Date.now() - wingCfgCache.at < 24 * 3600 * 1000) return wingCfgCache.list
+  const res = await fetch('https://s.166.net/config/ds_yy_02/ma75_wing_wings.json')
+  const list = await res.json()
+  wingCfgCache = { at: Date.now(), list: Array.isArray(list) ? list : [] }
+  return wingCfgCache.list
+}
+
 function pickItem (list, name) {
   return (list || []).find(it => it.name === name) || null
 }
@@ -81,21 +90,26 @@ export async function fetchSkyDiary (binding, creds) {
   } catch {}
   const gotSet = new Set(got)
 
-  // 4. 献祭重生 / 光翼（App 签名接口，拿不到时回落 0）
+  // 4. 献祭重生 / 光翼（App 签名接口，走签名服务；拿不到时回落 0）
   let totalReborn = 0
   let foreverWings = 0
   let commonWings = 0
   try {
-    const e = await postJson(`${GOD}/v1/app/gameData/ma75/eden/getEdenIndexData`, { roleId: String(binding.roleId), server: String(binding.server || '8000') })
+    const e = await appPost(`${GOD}/v1/app/gameData/ma75/eden/getEdenIndexData`, { roleId: String(binding.roleId), server: String(binding.server || '8000') })
     if (e?.code === 200) totalReborn = Number(e.result?.totalReborn) || 0
   } catch {}
   try {
-    const wb = await postJson(`${GOD}/v1/app/gameData/queryRoleWingBuff`, { roleId: String(binding.roleId), server: String(binding.server || '8000') })
+    const wb = await appPost(`${GOD}/v1/app/gameData/queryRoleWingBuff`, { roleId: String(binding.roleId), server: String(binding.server || '8000') })
     if (wb?.code === 200) {
-      const arr = JSON.parse(wb.result || '{}')
+      const arr = typeof wb.result === 'string' ? JSON.parse(wb.result || '{}') : (wb.result || {})
       const buffs = Array.isArray(arr.wing_buffs) ? arr.wing_buffs : []
-      foreverWings = buffs.filter(b => /永久/.test(b?.['一级标签'] || '')).length
-      commonWings = buffs.length - foreverWings
+      const got = new Set(buffs.filter(b => b.collected).map(b => b.name))
+      const wings = await getWingConfig()
+      for (const w of wings) {
+        if (!got.has(w['光翼名字'])) continue
+        if (/永久/.test(w['一级标签'] || '')) foreverWings++
+        else commonWings++
+      }
     }
   } catch {}
 

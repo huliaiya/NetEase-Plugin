@@ -9,7 +9,6 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { PluginData } from '#components'
 import Config from '#components/Config.js'
-import { renderSideBySide } from '../utils/multiRender.js'
 // 官方派对类型表（对应 c-match__row--single/double/team 三种背景）
 const REVIEW_TYPES = {
   1011: ['巅峰派对·个人', 'single'], 1031: ['巅峰派对·个人', 'single'], 1112: ['巅峰派对·个人', 'single'],
@@ -27,17 +26,13 @@ function cfgNum (v, def, min = 1, max = 1000) {
   return Math.min(max, Math.max(min, n))
 }
 
-function eggBindings (e) {
-  // 战绩/周报/好友都用蛋仔派对角色（appKey=u5），多个角色依次查、拼成一张图
+function current (e) {
   const qq = String(e.user_id)
-  const list = authStore.listBindings(qq)
-  const idxs = []
-  list.forEach((b, i) => {
-    const k = String(b.appKey || '').toLowerCase()
-    if (k === 'u5' || (!k && String(b.game || '').includes('蛋仔'))) idxs.push(i)
-  })
-  if (!idxs.length) throw new Error('你还没绑定蛋仔派对角色，发 #网易登录 扫码后会自动绑定。')
-  return idxs.map(i => authStore.getBinding(qq, i))
+  const idx = authStore.currentIndexOf(qq, 'u5')
+  const b = authStore.listBindings(qq)[idx]
+  if (!b) throw new Error('你还没绑定蛋仔派对角色，发 #网易登录 扫码后会自动绑定。')
+  if (String(b.appKey || '').toLowerCase() !== 'u5') throw new Error('当前角色不是蛋仔派对，请发 #网易登录 重新扫码绑定。')
+  return authStore.getBinding(qq, idx)
 }
 
 function roleView (d) {
@@ -135,38 +130,24 @@ export class NetEaseStats extends plugin {
     const pending = authStore.takePendingNotice(e.user_id)
     if (pending) await this.reply(pending).catch(() => {})
     try {
-      const bindings = eggBindings(e)
-      const items = []
-      const errs = []
-      for (const binding of bindings) {
-        try {
-          const raw = await api.call(name, binding)
-          if (raw?.code !== 0 && raw?.code !== 200) {
-            errs.push(`${binding.nickname || binding.roleId}：接口返回 code=${raw?.code} ${raw?.message || raw?.errmsg || ''}`)
-            continue
-          }
-          const d = raw?.data ?? raw
-          items.push({ d, data: buildData ? await buildData(d, binding) : { d } })
-        } catch (err) {
-          errs.push(`${binding.nickname || binding.roleId}：${err.message}`)
-        }
+      const binding = current(e)
+      const raw = await api.call(name, binding)
+      if (raw?.code !== 0 && raw?.code !== 200) {
+        return this.reply(`查询失败：接口返回 code=${raw?.code} ${raw?.message || raw?.errmsg || ''}`)
       }
-      if (!items.length) return this.reply(`查询失败：${errs[0] || '无数据'}`)
+      const d = raw?.data ?? raw
       // 优先渲染图片，失败回退文字
       if (e?.runtime?.render) {
         try {
           const bgUrl = Config.get('config', 'randomBg', true) !== false ? await fetchRandomBg() : ''
-          if (items.length > 1) {
-            await renderSideBySide(e, items.map(it => ({ tpl, data: { ...it.data, bgUrl } })))
-          } else {
-            await e.runtime.render('NetEase-Plugin', tpl, { ...items[0].data, bgUrl, imgType: 'png' })
-          }
+          const data = buildData ? await buildData(d, binding) : { d }
+          await e.runtime.render('NetEase-Plugin', tpl, { ...data, bgUrl, imgType: 'png' })
           return true
         } catch (renderErr) {
           globalThis.logger?.warn?.(`[蛋仔战绩] 渲染失败，回退文字：${renderErr?.message || renderErr}`)
         }
       }
-      return this.reply(items.map(it => renderUtil.toText(title, view(it.d))).join('\n\n'))
+      return this.reply(renderUtil.toText(title, view(d)))
     } catch (err) {
       return this.reply(`查询失败：${err.message}`)
     }

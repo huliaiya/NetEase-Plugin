@@ -31,10 +31,15 @@ export class NetEaseBind extends plugin {
   }
 
   async list (e) {
-    const list = authStore.listBindings(e.user_id)
+    const qq = String(e.user_id)
+    const list = authStore.listBindings(qq)
     if (!list.length) return this.reply('你还没绑定游戏角色。发 #绑定网易 <roleId> 开始。')
-    const cur = authStore.currentIndex(e.user_id)
-    const roles = list.map((b, i) => ({ index: i + 1, name: b.nickname || b.roleId, game: b.game || '', current: i === cur }))
+    const roles = list.map((b, i) => ({
+      index: i + 1,
+      name: b.nickname || b.roleId,
+      game: b.game || '',
+      current: authStore.currentIndexOf(qq, authStore.bindingGameKey(b)) === i
+    }))
     if (e?.runtime?.render) {
       try {
         await e.runtime.render('NetEase-Plugin', 'bind/list', { roles, roleCount: list.length, imgType: 'png' })
@@ -43,7 +48,7 @@ export class NetEaseBind extends plugin {
         globalThis.logger?.warn?.(`[我的网易] 渲染失败，回退文字：${err?.message || err}`)
       }
     }
-    const lines = list.map((b, i) => `${i + 1}. ${b.nickname || b.roleId}${b.game ? ` [${b.game}]` : ''}${i === cur ? '（当前）' : ''}`)
+    const lines = list.map((b, i) => `${i + 1}. ${b.nickname || b.roleId}${b.game ? ` [${b.game}]` : ''}${roles[i].current ? '（当前）' : ''}`)
     return this.reply(`你的游戏角色：\n${lines.join('\n')}`)
   }
 
@@ -52,7 +57,7 @@ export class NetEaseBind extends plugin {
     const idx = Number(m?.[1]) - 1
     const b = authStore.switchBinding(e.user_id, idx)
     if (!b) return this.reply('序号无效，发 #我的网易 看列表。')
-    return this.reply(`已切换到 ${b.nickname || b.roleId}`)
+    return this.reply(`已切换到 ${b.nickname || b.roleId}${b.game ? `（${b.game}）` : ''}`)
   }
 
   remove (e) {

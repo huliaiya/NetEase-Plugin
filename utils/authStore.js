@@ -36,6 +36,28 @@ export function currentIndex (qq) {
   return all()[String(qq)]?.current ?? 0
 }
 
+/** 角色所属游戏的键（appKey），老数据没 appKey 时从 game 名推 */
+export function bindingGameKey (b) {
+  const k = String(b?.appKey || '').toLowerCase()
+  if (k) return k
+  const g = String(b?.game || '')
+  if (g.includes('蛋仔')) return 'u5'
+  if (g.includes('光')) return 'ma75'
+  return ''
+}
+
+/** 某游戏当前选中的角色序号（每个游戏各自一个） */
+export function currentIndexOf (qq, appKey) {
+  const entry = all()[String(qq)]
+  const list = entry?.list || []
+  const key = String(appKey).toLowerCase()
+  const saved = entry?.currents?.[key]
+  if (Number.isInteger(saved) && list[saved] && bindingGameKey(list[saved]) === key) return saved
+  const idx = list.findIndex(b => bindingGameKey(b) === key)
+  if (idx >= 0) return idx
+  return entry?.current ?? 0
+}
+
 export function addBinding (qq, binding) {
   const data = all()
   const key = String(qq)
@@ -45,6 +67,11 @@ export function addBinding (qq, binding) {
   if (exist >= 0) list[exist] = { ...list[exist], ...binding }
   else list.push(binding)
   data[key].current = list.length - 1
+  const gk = bindingGameKey(list[data[key].current])
+  if (gk) {
+    data[key].currents = data[key].currents || {}
+    data[key].currents[gk] = data[key].current
+  }
   save(data)
   return list.length
 }
@@ -55,6 +82,11 @@ export function switchBinding (qq, index) {
   const list = data[key]?.list || []
   if (index < 0 || index >= list.length) return null
   data[key].current = index
+  const gk = bindingGameKey(list[index])
+  if (gk) {
+    data[key].currents = data[key].currents || {}
+    data[key].currents[gk] = index
+  }
   save(data)
   return list[index]
 }
@@ -117,9 +149,21 @@ export function removeBinding (qq, index) {
   const list = data[key]?.list || []
   if (index < 0 || index >= list.length) return false
   list.splice(index, 1)
-  if (data[key]) data[key].current = 0
+  if (data[key]) {
+    data[key].current = 0
+    const cur = data[key].currents || {}
+    for (const gk of Object.keys(cur)) {
+      const i = cur[gk]
+      if (!list[i] || bindingGameKey(list[i]) !== gk) {
+        const ni = list.findIndex(b => bindingGameKey(b) === gk)
+        if (ni >= 0) cur[gk] = ni
+        else delete cur[gk]
+      }
+    }
+    data[key].currents = cur
+  }
   save(data)
   return true
 }
 
-export default { listBindings, getBinding, findByGame, currentIndex, addBinding, switchBinding, setCreds, getCreds, setPendingNotice, takePendingNotice, removeBinding, clearUser }
+export default { listBindings, getBinding, findByGame, currentIndex, currentIndexOf, bindingGameKey, addBinding, switchBinding, setCreds, getCreds, setPendingNotice, takePendingNotice, removeBinding, clearUser }

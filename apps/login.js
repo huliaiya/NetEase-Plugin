@@ -213,8 +213,7 @@ export class NetEaseLogin extends plugin {
       if (remain > 0) expireText = `还剩约 ${remain} 天（${fmt(creds.expiresAt, true)} 过期）`
       else { expireText = `已过期（${fmt(creds.expiresAt, true)}），请重新 #网易登录`; expired = true }
     }
-    const cur = authStore.currentIndex(qq)
-    const roles = list.map((b, i) => ({ name: b.nickname || b.roleId, game: b.game || '', current: i === cur }))
+    const roles = list.map((b, i) => ({ name: b.nickname || b.roleId, game: b.game || '', current: authStore.currentIndexOf(qq, authStore.bindingGameKey(b)) === i }))
 
     if (this.e?.runtime?.render) {
       try {

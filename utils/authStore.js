@@ -78,6 +78,18 @@ export function addBinding (qq, binding) {
   return addBindings(qq, [binding])
 }
 
+/** 任意用户下某游戏的绑定（无 QQ 上下文时用，如自动签到） */
+export function anyBindingForGame (appKey) {
+  const data = all()
+  const key = String(appKey).toLowerCase()
+  for (const qq of Object.keys(data)) {
+    const list = data[qq]?.list || []
+    const i = list.findIndex(b => bindingGameKey(b) === key)
+    if (i >= 0) return { ...list[i], _owner: qq, _creds: data[qq]?.creds || null }
+  }
+  return null
+}
+
 export function switchBinding (qq, index) {
   const data = all()
   const key = String(qq)
@@ -156,4 +168,4 @@ export function removeBinding (qq, index) {
   return true
 }
 
-export default { listBindings, getBinding, currentIndexOf, bindingGameKey, addBinding, addBindings, switchBinding, setCreds, getCreds, setPendingNotice, takePendingNotice, removeBinding, clearUser }
+export default { listBindings, getBinding, currentIndexOf, bindingGameKey, anyBindingForGame, addBinding, addBindings, switchBinding, setCreds, getCreds, setPendingNotice, takePendingNotice, removeBinding, clearUser }

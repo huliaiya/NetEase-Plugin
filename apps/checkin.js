@@ -5,12 +5,13 @@ import path from 'node:path'
 import { PluginData } from '#components'
 import Config from '#components/Config.js'
 import { renderImage } from '../utils/offRender.js'
+import authStore from '../utils/authStore.js'
 
 const SIGNIN_URL = 'https://god-exp.gameyw.netease.com/v1/exp/user/square/signIn'
 
 const TARGETS = {
-  dz: { name: '蛋仔派对', squareId: '60054a7dd5456877d226706e' },
-  sky: { name: '光·遇', squareId: '5cb546a0d5456870b97d9424', welfare: true }
+  dz: { name: '蛋仔派对', squareId: '60054a7dd5456877d226706e', appKey: 'u5' },
+  sky: { name: '光·遇', squareId: '5cb546a0d5456870b97d9424', appKey: 'ma75', welfare: true }
 }
 
 const INCENTIVE_TYPES = ['VIDEO_NEW_USER_GUIDE', 'CONTINUE_SIGN_IN', 'VIDEO_WATCH_COUNT', 'VIDEO_CUMULATIVE_DURATION', 'VIDEO_LONG_CUMULATIVE_DURATION', 'VIDEO_FIXED_DURATION', 'CURRENCY_CUMULATIVE', 'TREASURE_BOX']
@@ -43,6 +44,50 @@ async function skyWelfareCheckin () {
   } catch (err) {
     return { ok: false, reason: err?.message || String(err) }
   }
+}
+
+/** 天天领福利：福利中心可领礼包（月累计每日启动 / 每月累计登录 / 角色绑定）一键领取 */
+async function welfareClaim (target, qq) {
+  try {
+    const appKey = target.appKey
+    let b = null
+    if (qq) {
+      const idx = authStore.currentIndexOf(qq, appKey)
+      const cand = authStore.listBindings(qq)[idx]
+      if (cand && authStore.bindingGameKey(cand) === appKey) b = cand
+    }
+    if (!b) b = authStore.anyBindingForGame(appKey)
+    if (!b) return { ok: false, reason: `还没有绑定${target.name}角色` }
+    const roleId = String(b.roleId)
+    const server = String(b.server || (appKey === 'ma75' ? '8000' : '1'))
+    const j = await appPost('https://god-welfare.gameyw.netease.com/v1/welfare/square/getAppInfo', { appKey, roleId, server })
+    const res = j?.result
+    if (!res) return { ok: false, reason: j?.errmsg || `code=${j?.code}` }
+    const bags = []
+    if (res.monthDailyRewardBag) bags.push(res.monthDailyRewardBag)
+    if (res.roleBindRewardBag) bags.push(res.roleBindRewardBag)
+    if (Array.isArray(res.longCycleRewardBag)) bags.push(...res.longCycleRewardBag)
+    const claimable = bags.filter(x => x && x.applied === false && (!x.taskStatus || x.taskStatus === 'COMPLETED'))
+    if (!claimable.length) return { ok: true, detail: '没有可领的福利' }
+    const got = []
+    for (const bag of claimable) {
+      try {
+        const r = await appPost('https://god-welfare.gameyw.netease.com/v1/welfare/applyRewardV2', { appKey, roleId, server, rewardBagId: bag.id })
+        if (r?.code === 200) {
+          const names = (r.result?.rewardInfoList || []).map(x => x.name).filter(Boolean)
+          got.push(`${bag.title}${names.length ? `（${names.join('、')}）` : ''}`)
+        }
+      } catch {}
+    }
+    if (!got.length) return { ok: false, reason: '领取失败' }
+    return { ok: true, detail: `领取 ${got.length} 个：${got.join('；')}` }
+  } catch (err) {
+    return { ok: false, reason: err?.message || String(err) }
+  }
+}
+
+function welfareClaimText (w) {
+  return w.ok ? `天天领福利：${w.detail}` : `天天领福利领取失败：${w.reason}`
 }
 
 function welfareText (wf) {
@@ -93,6 +138,7 @@ async function autoSignOne (target) {
       return { name: target.name, ok: false, reason: json.errmsg || `code=${json.code}` }
     }
     if (target.welfare) out.detail += ` · ${welfareText(await skyWelfareCheckin())}`
+    out.detail += ` · ${welfareClaimText(await welfareClaim(target))}`
     return out
   } catch (err) {
     return { name: target.name, ok: false, reason: err?.message || String(err) }
@@ -209,6 +255,7 @@ export class NetEaseCheckin extends plugin {
         msg = `${target.name} 签到失败：${json.errmsg || json.code || '未知错误'}`
       }
       if (target.welfare) msg += `\n${welfareText(await skyWelfareCheckin())}`
+      msg += `\n${welfareClaimText(await welfareClaim(target, e.user_id))}`
       return this.reply(msg)
     } catch (err) {
       const hint = /签名/.test(err?.message || '') ? `\n${SIGNER_GROUP_HINT}` : ''

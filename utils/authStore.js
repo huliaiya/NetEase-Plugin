@@ -99,6 +99,16 @@ export function findByGame (qq, appKey) {
   return getBinding(qq)
 }
 
+/** 彻底退出登录：清掉该用户的凭据、绑定角色与待补推通知 */
+export function clearUser (qq) {
+  const data = all()
+  const key = String(qq)
+  if (!data[key]) return false
+  delete data[key]
+  save(data)
+  return true
+}
+
 export function removeBinding (qq, index) {
   const data = all()
   const key = String(qq)
@@ -110,4 +120,4 @@ export function removeBinding (qq, index) {
   return true
 }
 
-export default { listBindings, getBinding, findByGame, currentIndex, addBinding, switchBinding, setCreds, getCreds, setPendingNotice, takePendingNotice, removeBinding }
+export default { listBindings, getBinding, findByGame, currentIndex, addBinding, switchBinding, setCreds, getCreds, setPendingNotice, takePendingNotice, removeBinding, clearUser }

@@ -55,7 +55,8 @@ export class NetEaseLogin extends plugin {
       priority: 90,
       rule: [
         { reg: '^#网易登录$', fnc: 'start' },
-        { reg: '^#网易登录状态$', fnc: 'status' }
+        { reg: '^#网易登录状态$', fnc: 'status' },
+        { reg: '^#网易(退出|登出|注销)(登录)?$', fnc: 'logout' }
       ]
     })
   }
@@ -174,6 +175,16 @@ export class NetEaseLogin extends plugin {
     }
   }
 
+
+  logout () {
+    const qq = String(this.e.user_id)
+    clearSession(qq)
+    const creds = authStore.getCreds(qq)
+    const count = authStore.listBindings(qq).length
+    authStore.clearUser(qq)
+    if (!creds && !count) return this.reply('你现在没有登录网易大神，无需退出。')
+    return this.reply(`已退出网易大神登录：已清除本账号的登录凭据${count ? `及 ${count} 个绑定角色` : ''}。\n之后查询需要重新 #网易登录 扫码。`)
+  }
   status () {
     const qq = String(this.e.user_id)
     const pending = authStore.takePendingNotice(qq)

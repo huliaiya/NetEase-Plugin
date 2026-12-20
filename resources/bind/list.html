@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    width: 760px; padding: 40px;
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+    color: #1b2540; position: relative;
+    transform: scale(2); transform-origin: 0 0;
+    background: linear-gradient(135deg, #e9f2ff 0%, #f3e8ff 52%, #dff7ff 100%);
+  }
+  .card {
+    background: rgba(255, 255, 255, .72);
+    border: 1px solid rgba(255, 255, 255, .9);
+    border-radius: 26px; padding: 30px 34px;
+    box-shadow: 0 18px 46px rgba(72, 94, 160, .16);
+  }
+  .head { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; }
+  .title { font-size: 34px; font-weight: 800; letter-spacing: 2px; }
+  .pill {
+    margin-left: auto; font-size: 16px; font-weight: 700;
+    display: flex; align-items: center; gap: 8px;
+    padding: 6px 16px; border-radius: 999px;
+    background: #e3f7e9; color: #188f4b;
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
+  .roles { background: rgba(255, 255, 255, .85); border-radius: 18px; padding: 6px 20px; }
+  .role { display: flex; align-items: center; gap: 12px; padding: 14px 0; border-bottom: 1px solid #eef1f8; font-size: 17px; }
+  .role:last-child { border-bottom: none; }
+  .idx {
+    width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+    background: #e6eeff; color: #3b6ef2; font-weight: 800; font-size: 15px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .game { color: #7a86a3; font-size: 14px; flex-shrink: 0; }
+  .cur { margin-left: auto; font-size: 13px; font-weight: 700; color: #188f4b; background: #e3f7e9; border-radius: 999px; padding: 2px 12px; flex-shrink: 0; }
+  .tip { margin-top: 16px; font-size: 14px; color: #7a86a3; text-align: center; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="head">
+      <div class="title">我的网易角色</div>
+      <div class="pill"><span class="dot"></span>已绑定 {{ roleCount }} 个</div>
+    </div>
+    <div class="roles">
+      {{ each roles r }}
+      <div class="role">
+        <span class="idx">{{ r.index }}</span>
+        <span class="name">{{ r.name }}</span>
+        <span class="game">{{ r.game }}</span>
+        {{ if r.current }}<span class="cur">当前</span>{{ /if }}
+      </div>
+      {{ /each }}
+    </div>
+    <div class="tip">#切换网易 &lt;序号&gt; 切换角色 · #删除网易 &lt;序号&gt; 删除</div>
+  </div>
+</body>
+</html>

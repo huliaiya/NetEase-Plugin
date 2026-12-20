@@ -30,10 +30,19 @@ export class NetEaseBind extends plugin {
     return this.reply(`已绑定第 ${count} 个游戏角色（roleId: ${roleId}）。\n发 #我的网易 查看，#切换网易 <序号> 切换。`)
   }
 
-  list (e) {
+  async list (e) {
     const list = authStore.listBindings(e.user_id)
     if (!list.length) return this.reply('你还没绑定游戏角色。发 #绑定网易 <roleId> 开始。')
     const cur = authStore.currentIndex(e.user_id)
+    const roles = list.map((b, i) => ({ index: i + 1, name: b.nickname || b.roleId, game: b.game || '', current: i === cur }))
+    if (e?.runtime?.render) {
+      try {
+        await e.runtime.render('NetEase-Plugin', 'bind/list', { roles, roleCount: list.length, imgType: 'png' })
+        return true
+      } catch (err) {
+        globalThis.logger?.warn?.(`[我的网易] 渲染失败，回退文字：${err?.message || err}`)
+      }
+    }
     const lines = list.map((b, i) => `${i + 1}. ${b.nickname || b.roleId}${b.game ? ` [${b.game}]` : ''}${i === cur ? '（当前）' : ''}`)
     return this.reply(`你的游戏角色：\n${lines.join('\n')}`)
   }

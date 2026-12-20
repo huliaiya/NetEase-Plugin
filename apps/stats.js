@@ -37,10 +37,28 @@ function friendView (d) {
   return rows.concat([['—— 好友榜 ——', '']], friends)
 }
 
-function weekView (raw) {
-  const d = raw?.data ?? raw ?? {}
-  if (!d || Object.keys(d).length === 0) return [['周报', '暂无数据，先打开大神战绩页触发']]
-  return Object.entries(d).map(([k, v]) => [k, typeof v === 'object' ? JSON.stringify(v) : String(v)])
+function weekView (d) {
+  // 周报数据实际在 role/detail 里，week/report 接口只是占位无数据
+  const times = d?.week_report_stat_time || []
+  const trend = d?.pvp_trend || []
+  const overview = d?.party_overview || []
+  const review = d?.party_review || []
+  const rows = []
+  if (times.length >= 2) rows.push(['统计区间', `${times[0]} ~ ${times[1]}`])
+  else if (times.length === 1) rows.push(['统计日期', times[0]])
+  rows.push(['本周派对', d?.party_num ?? '-'])
+  rows.push(['夺冠次数', d?.champion_num ?? '-'])
+  rows.push(['终局次数', d?.endgame_num ?? '-'])
+  // 趋势里带 value 的取最高/最新
+  const vals = trend.map(p => Number(p.value)).filter(v => !Number.isNaN(v))
+  if (vals.length) {
+    rows.push(['趋势最高', Math.max(...vals)])
+    rows.push(['趋势最新', vals[vals.length - 1]])
+  }
+  rows.push(['近期对局', review.length])
+  rows.push(['模式分布', overview.join(' / ')])
+  if (!rows.length) rows.push(['周报', '暂无数据，先打开大神战绩页触发'])
+  return rows
 }
 
 function maxTrend (d) {
@@ -92,6 +110,7 @@ export class NetEaseStats extends plugin {
   }
 
   season (e) { return this.query(e, 'role', '蛋仔派对赛季战绩', roleView, 'stats/index', d => ({ d, maxTrend: maxTrend(d) })) }
-  weekly (e) { return this.query(e, 'week', '蛋仔派对周报', weekView, 'stats/weekly', d => ({ rows: weekView(d) })) }
-  friends (e) { return this.query(e, 'friend', '蛋仔派对好友', friendView, 'stats/friends', d => ({ list: d?.friend_rank || [] })) }
+  // 周报和好友的数据都来自 role/detail（role 接口），week/friend 接口无有效数据
+  weekly (e) { return this.query(e, 'role', '蛋仔派对周报', weekView, 'stats/weekly', d => ({ rows: weekView(d) })) }
+  friends (e) { return this.query(e, 'role', '蛋仔派对好友', friendView, 'stats/friends', d => ({ list: d?.friend_rank || [] })) }
 }

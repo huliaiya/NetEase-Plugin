@@ -29,7 +29,9 @@ const HELP_GROUPS = [
   },
   {
     title: '光遇查询',
-    items: []
+    items: [
+      { cmd: '#光遇王国日记', desc: '我的王国日记' }
+    ]
   },
   {
     title: '充值活动',
@@ -70,6 +72,7 @@ const HELP_TEXT = `网易游戏插件帮助
 #蛋仔周报  蛋仔周报数据
 #蛋仔好友  蛋仔好友数据
 【光遇查询】
+#光遇王国日记  我的王国日记
 【充值活动】
 #蛋仔充值活动  蛋仔派对充值活动页截图
 #光遇充值活动  光·遇充值活动页截图
@@ -84,7 +87,8 @@ const HELP_TEXT = `网易游戏插件帮助
 const FIELDS = {
   gltoken: 'dashen.glToken',
   gluid: 'dashen.glUid',
-  gldeviceid: 'dashen.glDeviceId'
+  gldeviceid: 'dashen.glDeviceId',
+  skytoken: 'skyToken'
 }
 
 export class NetEaseHelp extends plugin {

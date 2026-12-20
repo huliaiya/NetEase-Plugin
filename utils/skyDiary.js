@@ -1,0 +1,111 @@
+import Config from '#components/Config.js'
+
+const GOD = 'https://god.gameyw.netease.com'
+const GODACT = 'https://god-act.gameyw.netease.com'
+const ACT_ID = '61b6ec878cb1e54f4d9379f0'
+const PAGE_ID = '61b6ecaf58d6d517c1fafcc0'
+const UA = 'Mozilla/5.0 (Linux; Android 13) Chrome/120 Mobile Safari/537.36'
+
+async function postJson (url, body) {
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'user-agent': UA, origin: 'https://act.ds.163.com', referer: 'https://act.ds.163.com/' },
+    body: JSON.stringify(body)
+  })
+  return res.json()
+}
+
+const WEEK = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
+
+function pickItem (list, name) {
+  return (list || []).find(it => it.name === name) || null
+}
+
+function parseExt (it) {
+  try { return typeof it.ext === 'string' ? JSON.parse(it.ext) : (it.ext || {}) } catch { return {} }
+}
+
+/** 光·遇「我的王国日记」数据：账号概况 + 累计成就 + 季节点亮图纹 + 旅人勋章 */
+export async function fetchSkyDiary (binding, creds) {
+  const token = String(Config.get('config', 'skyToken', '') || '')
+  if (!token) throw new Error('还没有光·遇王国日记的 token，请在锅巴的「光·遇王国日记 token」里填写（抓包 getToken 返回值）。')
+
+  // 1. 王国日记页面配置（公开）：勋章列表 / 星期配置 / 当前季节
+  const cfgRes = await postJson(`${GODACT}/v1/act/pageConf/commonAppConfig`, { id: PAGE_ID })
+  const items = cfgRes?.result?.itemList || []
+  const medalItem = pickItem(items, '勋章列表')
+  const weekItem = pickItem(items, '星期配置')
+  const seasonItem = pickItem(items, '当前季节')
+  const seasonCode = seasonItem?.content || ''
+  const medals = (medalItem?.itemList || []).map(m => ({ ...m, ext: parseExt(m) }))
+
+  // 2. 账号概况（王国日记 token）
+  const achRes = await postJson(`${GOD}/v1/app/gameData/ma75/KingdomDiary/getRoleAchievement`, { token })
+  if (achRes?.code === 900) throw new Error('王国日记 token 已过期，请重新抓包 getToken 并更新配置。')
+  if (achRes?.code !== 200 || !achRes.result) throw new Error(`王国日记接口返回 code=${achRes?.code} ${achRes?.errmsg || ''}`)
+  const w = achRes.result
+
+  // 3. 已点亮的勋章（content 列表）
+  let got = []
+  try {
+    const uid = creds?.glUid || ''
+    const mres = await postJson(`${GODACT}/v1/act/module/task/game/getMyMedals`, { actId: ACT_ID, uid })
+    if (Array.isArray(mres?.result)) got = mres.result
+  } catch {}
+  const gotSet = new Set(got)
+
+  // 4. 献祭重生 / 光翼（App 签名接口，拿不到时回落 0）
+  let totalReborn = 0
+  let foreverWings = 0
+  let commonWings = 0
+  try {
+    const e = await postJson(`${GOD}/v1/app/gameData/ma75/eden/getEdenIndexData`, { roleId: String(binding.roleId), server: String(binding.server || '8000') })
+    if (e?.code === 200) totalReborn = Number(e.result?.totalReborn) || 0
+  } catch {}
+  try {
+    const wb = await postJson(`${GOD}/v1/app/gameData/queryRoleWingBuff`, { roleId: String(binding.roleId), server: String(binding.server || '8000') })
+    if (wb?.code === 200) {
+      const arr = JSON.parse(wb.result || '{}')
+      const buffs = Array.isArray(arr.wing_buffs) ? arr.wing_buffs : []
+      foreverWings = buffs.filter(b => /永久/.test(b?.['一级标签'] || '')).length
+      commonWings = buffs.length - foreverWings
+    }
+  } catch {}
+
+  // 5. 星期配置（今天的地点 / 天气 / 背景）
+  const now = new Date(Date.now() + 8 * 3600 * 1000) // 东八区
+  const weekName = WEEK[now.getUTCDay()]
+  const weekConf = (weekItem?.itemList || []).find(x => x.name === weekName) || {}
+  const wk = weekConf.itemList || []
+  const location = pickItem(wk, '地点')?.content || ''
+  const weather = pickItem(wk, '天气')
+  const bg = pickItem(wk, '背景图')
+
+  const dateText = `${now.getUTCMonth() + 1}月${now.getUTCDate()}日 ${weekName}`
+
+  const achievements = medals.filter(m => m.ext.medalType === 'TRAVELER_ACHIEVEMENT')
+    .map(m => ({ name: m.name, icon: m.icon, got: gotSet.has(m.content) }))
+  const seasonMedals = medals.filter(m => m.ext.medalType === 'TRAVELER_SEASON')
+    .map(m => ({ name: m.name, icon: m.icon, got: gotSet.has(m.content) }))
+  const seasonPics = medals.filter(m => m.ext.medalType === 'SEASON_PICTURE' && m.ext.season === seasonCode)
+    .map(m => ({ name: m.name, icon: m.icon, got: gotSet.has(m.content) }))
+  const seasonName = (seasonPics[0] || seasonMedals.find(m => m.ext.season === seasonCode) || {}).ext?.seasonName || ''
+
+  return {
+    header: {
+      dateText, weekName, location, weather: weather?.content || '', weatherIcon: weather?.icon || '',
+      nick: w.godNick || binding.nickname || '', days: w.registeredDays ?? 0,
+      avatar: w.godAvatar || '', bgImg: bg?.icon || '', bgColor: ''
+    },
+    achieve: {
+      totalLogin: w.totalLogin ?? 0,
+      totalSeasonFinished: w.totalSeasonFinished ?? 0,
+      totalAddFriend: w.totalAddFriend ?? 0,
+      totalReborn, foreverWings, commonWings
+    },
+    seasonName,
+    seasonPics: seasonPics.filter(p => p.got),
+    achievements,
+    seasonMedals
+  }
+}

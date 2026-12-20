@@ -14,7 +14,7 @@ function snapshot () {
   const cfg = Config.get('config') || {}
   const dashen = { ...(cfg.dashen || {}) }
   for (const key of SECRET_FIELDS) dashen[key] = mask(dashen[key])
-  return { config: { ...cfg, dashen }, dashen }
+  return { config: { ...cfg, dashen, skyToken: mask(cfg.skyToken || '') }, dashen }
 }
 
 const numberField = (field, label, extra = {}) => ({
@@ -121,6 +121,12 @@ export function supportGuoba () {
           field: 'dashen.glToken',
           label: 'gl-token',
           bottomHelpMessage: '登录态会话 token（app 登录后请求头里的 gl-token）。',
+          component: 'InputPassword'
+        },
+        {
+          field: 'config.skyToken',
+          label: '光·遇王国日记 token',
+          bottomHelpMessage: '大神 App 抓包 /v1/app/gameData/ma75/getToken 的返回值；过期需重新抓包更新。也可发 #网易设置 skytoken <token>。',
           component: 'InputPassword'
         },
 

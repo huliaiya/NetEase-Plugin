@@ -41,3 +41,6 @@ rechargeCacheMinutes: 10
 
 # 战绩图 / 帮助图使用随机背景图
 randomBg: true
+
+# 光·遇王国日记 token（大神 App 抓包 /v1/app/gameData/ma75/getToken 的返回值）
+skyToken: ''

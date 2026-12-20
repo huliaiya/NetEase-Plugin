@@ -1,6 +1,7 @@
 import api from '../utils/api.js'
 import authStore from '../utils/authStore.js'
-import render from '../utils/render.js'
+import renderUtil from '../utils/render.js'
+import { fetchRandomBg } from '../utils/randomBg.js'
 
 function current (e) {
   // 战绩查询固定用蛋仔派对角色（appKey=u5），找不到才回落当前角色
@@ -42,6 +43,11 @@ function weekView (raw) {
   return Object.entries(d).map(([k, v]) => [k, typeof v === 'object' ? JSON.stringify(v) : String(v)])
 }
 
+function maxTrend (d) {
+  const vals = (d?.pvp_trend || []).map(p => Number(p.value) || 0)
+  return Math.max(1, ...vals)
+}
+
 export class NetEaseStats extends plugin {
   constructor () {
     super({
@@ -57,7 +63,7 @@ export class NetEaseStats extends plugin {
     })
   }
 
-  async query (e, name, title, view) {
+  async query (e, name, title, view, tpl, buildData) {
     // 补推上次登录成功但没发出去的通知（官方机器人异步回复超时）
     const pending = authStore.takePendingNotice(e.user_id)
     if (pending) await this.reply(pending).catch(() => {})
@@ -67,13 +73,25 @@ export class NetEaseStats extends plugin {
       if (raw?.code !== 0 && raw?.code !== 200) {
         return this.reply(`查询失败：接口返回 code=${raw?.code} ${raw?.message || raw?.errmsg || ''}`)
       }
-      return this.reply(render.toText(title, view(raw?.data ?? raw)))
+      const d = raw?.data ?? raw
+      // 优先渲染图片，失败回退文字
+      if (e?.runtime?.render) {
+        try {
+          const bgUrl = await fetchRandomBg()
+          const data = buildData ? buildData(d) : { d }
+          await e.runtime.render('NetEase-Plugin', tpl, { ...data, bgUrl })
+          return true
+        } catch (renderErr) {
+          globalThis.logger?.warn?.(`[蛋仔战绩] 渲染失败，回退文字：${renderErr?.message || renderErr}`)
+        }
+      }
+      return this.reply(renderUtil.toText(title, view(d)))
     } catch (err) {
       return this.reply(`查询失败：${err.message}`)
     }
   }
 
-  season (e) { return this.query(e, 'role', '蛋仔派对赛季战绩', roleView) }
-  weekly (e) { return this.query(e, 'week', '蛋仔派对周报', weekView) }
-  friends (e) { return this.query(e, 'friend', '蛋仔派对好友', friendView) }
+  season (e) { return this.query(e, 'role', '蛋仔派对赛季战绩', roleView, 'stats/index', d => ({ d, maxTrend: maxTrend(d) })) }
+  weekly (e) { return this.query(e, 'week', '蛋仔派对周报', weekView, 'stats/weekly', d => ({ rows: weekView(d) })) }
+  friends (e) { return this.query(e, 'friend', '蛋仔派对好友', friendView, 'stats/friends', d => ({ list: d?.friend_rank || [] })) }
 }

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  :root { --ink:#4a3f6b; --ink-soft:rgba(74,63,107,.6); }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    width:760px; padding:34px;
+    font-family:"Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;
+    color:var(--ink); position:relative;
+    background:linear-gradient(135deg,#ffe0ec,#e8dcff 50%,#d9f0ff);
+  }
+  {{ if bgUrl }}
+  body::before { content:""; position:fixed; inset:0; background-image:url("{{ bgUrl }}"); background-position:center; background-size:cover; z-index:-3; }
+  {{ /if }}
+  body::after { content:""; position:fixed; inset:0; background:linear-gradient(135deg,rgba(255,224,236,.6),rgba(232,220,255,.55),rgba(217,240,255,.6)); backdrop-filter:blur(18px); z-index:-2; }
+  .hero {
+    border:1px solid rgba(255,255,255,.85); border-radius:24px;
+    background:linear-gradient(115deg,rgba(255,255,255,.75),rgba(255,255,255,.3));
+    box-shadow:0 18px 44px rgba(101,93,153,.16),inset 0 1px 0 #fff;
+    backdrop-filter:blur(24px); padding:20px 28px; margin-bottom:18px;
+  }
+  .hero h1 { font-size:26px; color:#e65100; }
+  .hero .meta { font-size:13px; color:var(--ink-soft); margin-top:5px; }
+  .panel {
+    border:1px solid rgba(255,255,255,.8); border-radius:20px;
+    background:rgba(255,255,255,.72); box-shadow:0 14px 36px rgba(93,103,151,.12),inset 0 1px 0 #fff;
+    backdrop-filter:blur(20px); padding:20px 24px;
+  }
+  .row { display:flex; justify-content:space-between; padding:10px 4px; border-bottom:1px dashed rgba(180,170,200,.3); font-size:15px; }
+  .row:last-child { border-bottom:none; }
+  .row .k { color:var(--ink-soft); }
+  .row .v { font-weight:700; color:#ff7043; }
+  .foot { text-align:center; color:rgba(74,63,107,.45); font-size:12px; margin-top:16px; }
+</style>
+</head>
+<body>
+  <div class="hero">
+    <h1>蛋仔派对 · 周报</h1>
+    <div class="meta">本周战绩概览</div>
+  </div>
+  <div class="panel">
+    {{ each rows r }}
+    <div class="row"><span class="k">{{ r[0] }}</span><span class="v">{{ r[1] }}</span></div>
+    {{ /each }}
+    {{ if !rows || !rows.length }}<div class="row"><span class="k">暂无数据，先打开大神战绩页触发</span></div>{{ /if }}
+  </div>
+  <div class="foot">#蛋仔周报 · NetEase-Plugin · 作者 huli</div>
+</body>
+</html>

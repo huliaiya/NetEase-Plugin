@@ -16,6 +16,7 @@
     border: 1px solid rgba(255, 255, 255, .9);
     border-radius: 26px; padding: 30px 34px;
     box-shadow: 0 18px 46px rgba(72, 94, 160, .16);
+    margin-bottom: 18px;
   }
   .head { display: flex; align-items: center; gap: 14px; margin-bottom: 24px; }
   .title { font-size: 34px; font-weight: 800; letter-spacing: 2px; }
@@ -42,6 +43,25 @@
   .k { color: #7a86a3; }
   .v { font-weight: 600; }
   .err { margin-top: 14px; font-size: 15px; color: #c0392b; font-weight: 600; }
+
+  .redis-head { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .redis-title { font-size: 26px; font-weight: 800; letter-spacing: 1px; }
+  .cols { display: grid; grid-template-columns: 1fr 1.15fr 1fr; }
+  .col { padding: 0 18px; border-left: 1px solid #e8edf6; }
+  .col:first-child { padding-left: 0; border-left: none; }
+  .col:last-child { padding-right: 0; }
+  .line { display: flex; justify-content: space-between; align-items: center; font-size: 15px; padding: 7px 0; }
+  .big { font-size: 32px; font-weight: 800; letter-spacing: .5px; margin: 6px 0; }
+  .small { font-size: 13px; color: #7a86a3; }
+  .sep { height: 1px; background: #e8edf6; margin: 10px 0; }
+  .bar { height: 6px; border-radius: 4px; background: #e8edf6; margin: 10px 0 12px; overflow: hidden; }
+  .fill { height: 100%; border-radius: 4px; background: #3b6ef2; }
+  .ok { color: #188f4b; font-weight: 700; }
+  .warn { color: #b45309; }
+  .sec-title { font-size: 22px; font-weight: 800; margin-bottom: 14px; }
+  .table { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .th { font-size: 14px; color: #7a86a3; font-weight: 600; padding: 4px 0; }
+  .td { font-size: 20px; font-weight: 800; padding: 4px 0; }
 </style>
 </head>
 <body>
@@ -64,11 +84,56 @@
     <div class="rows">
       <div class="row"><span class="k">运行时长</span><span class="v">{{ uptimeText }}</span></div>
       <div class="row"><span class="k">服务器时间</span><span class="v">{{ serverTime }}</span></div>
-      <div class="row"><span class="k">活跃线程 / 线程池</span><span class="v">{{ activeThreads }} / {{ poolSize }}</span></div>
-      <div class="row"><span class="k">排队中 / 队列容量</span><span class="v">{{ queuedTasks }} / {{ queueCapacity }}</span></div>
-      <div class="row"><span class="k">已完成任务</span><span class="v">{{ completedTasks }}</span></div>
     </div>
-    {{ if err }}<div class="err">{{ err }}</div>{{ /if }}
   </div>
+
+  <div class="card">
+    <div class="redis-head">
+      <svg width="24" height="24" viewBox="0 0 28 28"><g fill="#d82c20"><ellipse cx="14" cy="6.5" rx="11" ry="4"/><path d="M3 12.5c0 2.2 4.9 4 11 4s11-1.8 11-4v3.4c0 2.2-4.9 4-11 4s-11-1.8-11-4z"/><path d="M3 18.6c0 2.2 4.9 4 11 4s11-1.8 11-4V22c0 2.2-4.9 4-11 4s-11-1.8-11-4z"/></g></svg>
+      <div class="redis-title">Redis 服务器</div>
+      {{ if running }}
+      <div class="pill"><span class="dot"></span>运行中</div>
+      {{ else }}
+      <div class="pill off"><span class="dot"></span>已停止</div>
+      {{ /if }}
+    </div>
+    <div class="cols">
+      <div class="col">
+        <div class="line"><span class="k">运行状态</span>{{ if running }}<span class="ok">运行中</span>{{ else }}<span class="v warn">已停止</span>{{ /if }}</div>
+        <div class="line"><span class="k">版本</span><span class="v">{{ version }}</span></div>
+        <div class="sep"></div>
+        <div class="line"><span class="k">运行时间</span><span class="v">{{ uptimeText }}</span></div>
+      </div>
+      <div class="col">
+        <div class="line"><span class="k">内存使用</span><span class="small">物理占用 {{ memPercentText }}</span></div>
+        <div class="big">{{ memUsedText }}</div>
+        <div class="bar"><div class="fill" style="width: {{ memBarWidth }}%"></div></div>
+        <div class="small">历史峰值</div>
+        <div class="v">{{ memPeakText }}</div>
+      </div>
+      <div class="col">
+        <div class="k">当前连接</div>
+        <div class="big">{{ activeThreads }}</div>
+        <div class="sep"></div>
+        <div class="line"><span class="k">累计处理命令</span><span class="v">{{ totalRequests }}</span></div>
+        <div class="line"><span class="k">阻塞连接</span><span class="v warn">{{ queuedTasks }}</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="sec-title">队列统计</div>
+    <div class="table">
+      <div class="th">队列</div>
+      <div class="th">容量</div>
+      <div class="th">排队中</div>
+      <div class="th">已完成</div>
+      <div class="td">worker</div>
+      <div class="td">{{ queueCapacity }}</div>
+      <div class="td">{{ queuedTasks }}</div>
+      <div class="td">{{ completedTasks }}</div>
+    </div>
+  </div>
+  {{ if err }}<div class="err">{{ err }}</div>{{ /if }}
 </body>
 </html>

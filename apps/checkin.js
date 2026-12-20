@@ -1,5 +1,5 @@
 import { appPost, hasAppCreds } from '../utils/appApi.js'
-import { signerBase, SIGNER_GROUP_HINT } from '../utils/appSigner.js'
+import { signerBase, SIGNER_GROUP_HINT, SIGNER_MISSING_TEXT } from '../utils/appSigner.js'
 
 const SIGNIN_URL = 'https://god-exp.gameyw.netease.com/v1/exp/user/square/signIn'
 
@@ -33,6 +33,7 @@ export class NetEaseCheckin extends plugin {
 
   async checkin (e, target) {
     try {
+      if (!signerBase()) return this.reply(SIGNER_MISSING_TEXT)
       if (!hasAppCreds()) return this.reply('还没登录网易大神，请先发 #网易登录 扫码。\n' + SIGNER_GROUP_HINT)
       const json = await appPost(SIGNIN_URL, { squareId: target.squareId }, { squareId: target.squareId })
       if (json.code === 200) {
@@ -53,7 +54,7 @@ export class NetEaseCheckin extends plugin {
 
   async signerStatus (e) {
     const base = signerBase()
-    if (!base) return this.reply('未配置签名服务地址（锅巴面板 → 签名服务 → 签名服务地址）')
+    if (!base) return this.reply(SIGNER_MISSING_TEXT)
     let s = null
     let err = ''
     try {

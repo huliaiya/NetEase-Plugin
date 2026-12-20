@@ -3,6 +3,16 @@ import authStore from '../utils/authStore.js'
 import renderUtil from '../utils/render.js'
 import { fetchRandomBg } from '../utils/randomBg.js'
 import rank from '../utils/rank.js'
+// 官方派对类型表（对应 c-match__row--single/double/team 三种背景）
+const REVIEW_TYPES = {
+  1011: ['巅峰派对·个人', 'single'], 1031: ['巅峰派对·个人', 'single'], 1112: ['巅峰派对·个人', 'single'],
+  1027: ['休闲派对·个人', 'single'], 1030: ['休闲派对·个人', 'single'],
+  1013: ['巅峰派对·团队', 'team'], 1066: ['巅峰派对·团队', 'team'], 1114: ['巅峰派对·团队', 'team'],
+  1012: ['休闲派对·团队', 'team'],
+  1038: ['巅峰派对·双人', 'double'], 1065: ['巅峰派对·双人', 'double'], 1113: ['巅峰派对·双人', 'double'],
+  1037: ['休闲派对·双人', 'double']
+}
+
 
 function current (e) {
   // 战绩查询固定用蛋仔派对角色（appKey=u5），找不到才回落当前角色
@@ -112,6 +122,7 @@ export class NetEaseStats extends plugin {
 
   season (e) { return this.query(e, 'role', '蛋仔派对赛季战绩', roleView, 'stats/index', d => ({
     d: { ...d, party_review: (d?.party_review || []).slice(0, 6) },
+    partyReview: (d?.party_review || []).slice(0, 6).map(rv => ({ ...rv, typeLabel: (REVIEW_TYPES[rv.type] || ['派对', 'single'])[0], typeName: (REVIEW_TYPES[rv.type] || ['', 'single'])[1] })),
     friends: (d?.friend_rank || []).slice(0, 6).map(fr => ({ ...fr, rankInfo: rank.friendRank(fr), medal: ["gold","silver","bronze"][Number(fr.index)-1] || "" })),
     seasonRank: rank.seasonRank(d?.max_pvp_level, d?.max_pvp_level_score),
     trend: (() => {

@@ -58,22 +58,42 @@
   .mp-name.r { left:0; transform:translateX(-100%); }
   .xls { position:relative; height:22px; margin-top:2px; }
   .xl { position:absolute; top:0; transform:translateX(-50%); font-size:14px; color:#5e7191; white-space:nowrap; }
-  .review-row { display:flex; justify-content:space-between; font-size:16px; padding:7px 4px; border-bottom:1px solid #eef3fa; }
-  .friend-row { display:flex; align-items:center; gap:12px; padding:9px 12px; margin-bottom:6px; border-radius:12px; font-size:16px; background:rgba(120,170,230,.18); }
-  .friend-row.r1 { background:linear-gradient(90deg,#ffe082,#ffecb3); }
-  .friend-row.r2 { background:linear-gradient(90deg,#b0bec5,#cfd8dc); }
-  .friend-row.r3 { background:linear-gradient(90deg,#ce93d8,#e1bee7); }
-  .friend-row.me { box-shadow:inset 0 0 0 2px #ff5252; }
-  .friend-row .medal { width:30px; height:30px; object-fit:contain; }
-  .friend-row .lvl { width:26px; height:26px; object-fit:contain; vertical-align:middle; margin-right:4px; }
-  .friend-row .r { width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:900; background:linear-gradient(135deg,#ffb74d,#ff8a65); flex-shrink:0; }
-  .friend-row.r1 .r { background:linear-gradient(135deg,#ffca28,#ff8f00); }
-  .friend-row.r2 .r { background:linear-gradient(135deg,#b0bec5,#78909c); }
-  .friend-row.r3 .r { background:linear-gradient(135deg,#ce93d8,#9c27b0); }
-  .friend-row .fa { width:34px; height:34px; border-radius:50%; object-fit:cover; background:#ffe082; border:2px solid #fff; flex-shrink:0; }
-  .friend-row .fn { flex:1; font-weight:700; }
-  .friend-row .fp { color:#5a6b9c; font-weight:600; font-size:14px; }
-  .me-tag { display:inline-block; background:#ff5252; color:#fff; font-size:12px; font-weight:800; padding:2px 8px; border-radius:8px; margin-left:6px; }
+  .c-frame { position:relative; width:718px; margin:0 auto 14px; padding:4px; border-style:solid; border-width:78px 0; border-image-source:url("{{_res_path}}gok/frame.png"); border-image-slice:78 0 78 fill; border-image-width:78px 0; border-image-repeat:stretch; }
+  .c-frame__title { align-items:center; display:flex; height:72px; justify-content:space-between; padding-left:28px; padding-right:28px; }
+  .c-frame__title-left { color:#2f3346; font-size:32px; line-height:36px; }
+  .c-frame__title-right { color:#4c5f80; display:flex; font-size:24px; justify-content:flex-end; }
+  .c-review__header { background:url("{{_res_path}}gok/review-header.png") no-repeat 50%/100%; color:#5e7191; display:flex; font-size:20px; font-weight:500; height:56px; margin:10px auto 16px; width:686px; }
+  .c-review__content { padding:0 12px; }
+  .c-review__row { background:url("{{_res_path}}gok/review-row.png") no-repeat 50%/100%; display:flex; font-size:24px; height:72px; margin-bottom:16px; width:686px; }
+  .c-review__row:last-of-type { margin-bottom:0; }
+  .c-review__row--single { background-image:url("{{_res_path}}gok/review-row-single.png"); }
+  .c-review__row--double { background-image:url("{{_res_path}}gok/review-row-double.png"); }
+  .c-review__row--team { background-image:url("{{_res_path}}gok/review-row-team.png"); }
+  .c-review__center { align-items:center; display:flex; justify-content:center; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .c-review__2 { width:273px; }
+  .c-review__3 { width:257px; }
+  .c-review__4 { width:156px; }
+  .c-review__comment { background:no-repeat 50%/100%; height:44px; width:70px; }
+  .c-rank__header { background:url("{{_res_path}}gok/rank-header.png") no-repeat 50%/100%; color:#5e7191; display:flex; font-size:20px; font-weight:500; height:56px; margin:10px auto 16px; width:686px; }
+  .c-rank__content { padding:0 12px; }
+  .c-rank__row { background:url("{{_res_path}}gok/rank-row.png") no-repeat 50%/100%; display:flex; font-size:24px; height:72px; margin-bottom:16px; width:686px; }
+  .c-rank__row:first-of-type { background:url("{{_res_path}}gok/rank-row1.png") no-repeat 50%/100%; }
+  .c-rank__row:nth-of-type(2) { background:url("{{_res_path}}gok/rank-row2.png") no-repeat 50%/100%; }
+  .c-rank__row:nth-of-type(3) { background:url("{{_res_path}}gok/rank-row3.png") no-repeat 50%/100%; }
+  .c-rank__row:last-of-type { margin-bottom:0; }
+  .c-rank__row--mine { position:relative; }
+  .c-rank__row--mine:after { background:url("{{_res_path}}gok/rank-mine.png") no-repeat 50%/100%; content:""; height:72px; left:0; position:absolute; top:0; width:100px; }
+  .c-rank__center { align-items:center; display:flex; justify-content:center; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .c-rank__1 { width:160px; }
+  .c-rank__2, .c-rank__3 { width:263px; }
+  .c-rank__medal { background:no-repeat 50%/100%; height:40px; width:40px; }
+  .c-rank__index-text { color:#2991ff; font-size:24px; text-shadow:1px 1px 0 #020f12; }
+  .c-rank__icon { background:no-repeat 50%/cover; height:40px; width:40px; }
+  .c-rank__avatar { border-radius:50%; height:40px; object-fit:cover; width:40px; }
+  .c-rank__mt4 { margin-right:4px; }
+  .c-rank__mt8 { margin-right:8px; }
+  .c-rank__text { color:#2f3346; font-size:20px; font-style:normal; font-weight:400; line-height:28px; }
+  .c-rank__role-name { width:118px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .foot { text-align:center; color:#5a6b9c; font-size:15px; background:rgba(255,255,255,.45); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); border:1px solid rgba(255,255,255,.7); padding:9px 0; margin:16px 18px 0; border-radius:14px; box-shadow:0 4px 14px rgba(40,90,160,.10), inset 0 1px 0 #fff; }
 </style>
 </head>
@@ -111,7 +131,8 @@
     <div class="season-tip">仅供参考，具体请以游戏内为准</div>
   </div>
   {{ if trend && trend.points && trend.points.length }}
-  <div class="panel"><h2>段位趋势</h2>
+  <div class="c-frame">
+    <div class="c-frame__title"><div class="c-frame__title-left">段位趋势</div></div>
     <div class="chart">
       <svg viewBox="0 0 {{ trend.W }} {{ trend.H }}" width="100%" height="{{ trend.H }}">
         <polyline points="{{ trend.line }}" fill="none" stroke="#29D8D8" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
@@ -126,18 +147,55 @@
     </div>
   </div>
   {{ /if }}
-  {{ if d.party_review && d.party_review.length }}
-  <div class="panel"><h2>派对回顾 · 近7日数据</h2>
-    {{ each d.party_review rv }}
-    <div class="review-row"><span>巅峰派对 · 双人</span><span>{{ rv.time || '-' }}</span><span>{{ rv.evaluate === 1?'优秀':(rv.evaluate===2?'良好':'合格') }}</span></div>
-    {{ /each }}
+  {{ if partyReview && partyReview.length }}
+  <div class="c-frame">
+    <div class="c-frame__title">
+      <div class="c-frame__title-left">派对回顾</div>
+      <div class="c-frame__title-right">近7日数据</div>
+    </div>
+    <div class="c-review__header">
+      <div class="c-review__2 c-review__center">派对类型</div>
+      <div class="c-review__3 c-review__center">派对时间</div>
+      <div class="c-review__4 c-review__center">评价</div>
+    </div>
+    <div class="c-review__content">
+      {{ each partyReview rv }}
+      <div class="c-review__row c-review__row--{{ rv.typeName }}">
+        <div class="c-review__2 c-review__center">{{ rv.typeLabel }}</div>
+        <div class="c-review__3 c-review__center">{{ rv.time || '-' }}</div>
+        <div class="c-review__4 c-review__center"><span class="c-review__comment" style="background-image:url({{_res_path}}gok/review-eval{{ rv.evaluate }}.png)"></span></div>
+      </div>
+      {{ /each }}
+    </div>
   </div>
   {{ /if }}
   {{ if friends && friends.length }}
-  <div class="panel"><h2>好友段位排名</h2>
-    {{ each friends fr }}
-    <div class="friend-row {{ fr.index<=3 ? ("r"+fr.index) : "" }} {{ fr.role_id==d.role_id ? "me" : "" }}"><span class="r">{{ if fr.index<=3 }}<img class="medal" src="{{_res_path}}gok/medal_{{ fr.medal }}.png">{{ else }}{{ fr.index }}{{ /if }}</span>{{ if fr.role_img_url }}<img class="fa" src="{{ fr.role_img_url }}" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'">{{ /if }}<span class="fn">{{ fr.role_name || fr.role_id }}{{ if fr.role_id==d.role_id }}<span class="me-tag">我的排名</span>{{ /if }}</span><span class="fp">{{ if fr.rankInfo.icon }}<img class="lvl" src="{{_res_path}}{{ fr.rankInfo.icon }}">{{ /if }}{{ fr.rankInfo.name }}{{ if fr.rankInfo.score }}({{ fr.rankInfo.score }}){{ /if }}</span></div>
-    {{ /each }}
+  <div class="c-frame">
+    <div class="c-frame__title"><div class="c-frame__title-left">好友段位排名</div></div>
+    <div class="c-rank__header">
+      <div class="c-rank__1 c-rank__center">排名</div>
+      <div class="c-rank__2 c-rank__center">玩家信息</div>
+      <div class="c-rank__3 c-rank__center">段位</div>
+    </div>
+    <div class="c-rank__content">
+      {{ each friends fr }}
+      <div class="c-rank__row {{ fr.role_id == d.role_id ? 'c-rank__row--mine' : '' }}">
+        {{ if fr.index <= 3 }}
+        <div class="c-rank__1 c-rank__center"><span class="c-rank__medal" style="background-image:url({{_res_path}}gok/rank-medal{{ fr.index }}.png)"></span></div>
+        {{ else }}
+        <div class="c-rank__1 c-rank__center c-rank__index-text">{{ fr.index }}</div>
+        {{ /if }}
+        <div class="c-rank__2 c-rank__center">
+          <img class="c-rank__avatar c-rank__mt8" src="{{ fr.role_img_url }}" referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='{{_res_path}}gok/avatar-default.png'">
+          <span class="c-rank__text c-rank__role-name">{{ fr.role_name || fr.role_id }}</span>
+        </div>
+        <div class="c-rank__3 c-rank__center">
+          <span class="c-rank__icon c-rank__mt4" style="background-image:url({{_res_path}}{{ fr.rankInfo.icon }})"></span>
+          <span class="c-rank__text">{{ fr.rankInfo.name }}{{ if fr.rankInfo.score }}({{ fr.rankInfo.score }}){{ /if }}</span>
+        </div>
+      </div>
+      {{ /each }}
+    </div>
   </div>
   {{ /if }}
   <div class="foot">仅供参考，具体请以游戏内为准 · NetEase-Plugin</div>

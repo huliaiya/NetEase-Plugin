@@ -1,10 +1,19 @@
 import { appPost, hasAppCreds } from '../utils/appApi.js'
+import { signerBase } from '../utils/appSigner.js'
 
 const SIGNIN_URL = 'https://god-exp.gameyw.netease.com/v1/exp/user/square/signIn'
 
 const TARGETS = {
   dz: { name: '蛋仔派对', squareId: '60054a7dd5456877d226706e' },
   sky: { name: '光·遇', squareId: '5cb546a0d5456870b97d9424' }
+}
+
+function fmtUptime (s) {
+  s = Number(s) || 0
+  if (s < 60) return `${s} 秒`
+  if (s < 3600) return `${Math.floor(s / 60)} 分 ${s % 60} 秒`
+  if (s < 86400) return `${Math.floor(s / 3600)} 时 ${Math.floor(s % 3600 / 60)} 分`
+  return `${Math.floor(s / 86400)} 天 ${Math.floor(s % 86400 / 3600)} 时`
 }
 
 export class NetEaseCheckin extends plugin {
@@ -16,7 +25,8 @@ export class NetEaseCheckin extends plugin {
       priority: 110,
       rule: [
         { reg: '^#蛋仔签到$', fnc: 'checkinEgg' },
-        { reg: '^#光遇签到$', fnc: 'checkinSky' }
+        { reg: '^#光遇签到$', fnc: 'checkinSky' },
+        { reg: '^#(?:网易)?签名(?:服务)?状态$', fnc: 'signerStatus' }
       ]
     })
   }
@@ -37,6 +47,27 @@ export class NetEaseCheckin extends plugin {
       return this.reply(`${target.name} 签到失败：${json.errmsg || json.code || '未知错误'}`)
     } catch (err) {
       return this.reply(`${target.name} 签到失败：${err.message}`)
+    }
+  }
+
+  async signerStatus (e) {
+    const base = signerBase()
+    if (!base) return this.reply('未配置签名服务地址（锅巴面板 → 签名服务 → 签名服务地址）')
+    try {
+      const res = await fetch(`${base}/status.json`, { signal: AbortSignal.timeout(8000) })
+      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      const s = await res.json()
+      return this.reply([
+        '大神签名服务状态',
+        `状态：${s.running ? '运行中' : '已停止'}`,
+        `版本：v${s.version || '-'}`,
+        `地址：${base}`,
+        `运行时长：${fmtUptime(s.uptime)}`,
+        `累计已处理请求：${s.totalRequests ?? '-'}`,
+        `累计已签名：${s.totalSigned ?? '-'}`
+      ].join('\n'))
+    } catch (err) {
+      return this.reply(`签名服务不可用（${base}）：${err?.message || err}`)
     }
   }
 

@@ -34,7 +34,7 @@ export class NetEaseBind extends plugin {
     const list = authStore.listBindings(e.user_id)
     if (!list.length) return this.reply('你还没绑定游戏角色。发 #绑定网易 <roleId> 开始。')
     const cur = authStore.currentIndex(e.user_id)
-    const lines = list.map((b, i) => `${i + 1}. ${b.nickname || b.roleId}${i === cur ? '（当前）' : ''}`)
+    const lines = list.map((b, i) => `${i + 1}. ${b.nickname || b.roleId}${b.game ? ` [${b.game}]` : ''}${i === cur ? '（当前）' : ''}`)
     return this.reply(`你的游戏角色：\n${lines.join('\n')}`)
   }
 

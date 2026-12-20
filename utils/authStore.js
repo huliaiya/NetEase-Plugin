@@ -93,8 +93,10 @@ export function takePendingNotice (qq) {
 export function findByGame (qq, appKey) {
   const entry = all()[String(qq)]
   const list = entry?.list || []
-  const hit = list.find(b => String(b.appKey || '').toLowerCase() === String(appKey).toLowerCase() ||
-    String(b.game || '').includes('蛋仔'))
+  const match = b => String(b.appKey || '').toLowerCase() === String(appKey).toLowerCase() ||
+    String(b.game || '').includes('蛋仔')
+  const cur = list[entry?.current ?? 0]
+  const hit = (cur && match(cur)) ? cur : list.find(match)
   if (hit) return { ...hit, _owner: String(qq), _creds: entry?.creds || null }
   return getBinding(qq)
 }

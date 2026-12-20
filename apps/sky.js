@@ -4,7 +4,10 @@ import { fetchSkyDiary } from '../utils/skyDiary.js'
 function skyBinding (e) {
   const qq = String(e.user_id)
   const list = authStore.listBindings(qq)
-  const idx = list.findIndex(x => String(x.appKey || '').toLowerCase() === 'ma75')
+  const isSky = x => String(x.appKey || '').toLowerCase() === 'ma75'
+  const cur = authStore.currentIndex(qq)
+  if (list[cur] && isSky(list[cur])) return authStore.getBinding(qq, cur)
+  const idx = list.findIndex(isSky)
   if (idx < 0) throw new Error('你还没绑定光·遇角色，发 #网易登录 扫码后会自动绑定。')
   return authStore.getBinding(qq, idx)
 }

@@ -22,26 +22,15 @@ async function getBrowser () {
   return g.promise
 }
 
-function parseCookies (cookie) {
-  return String(cookie || '').split(';').map(s => s.trim()).filter(Boolean).flatMap(kv => {
-    const i = kv.indexOf('=')
-    if (i <= 0) return []
-    return [{ name: kv.slice(0, i), value: kv.slice(i + 1), domain: '.163.com', path: '/' }]
-  })
-}
-
-export async function shotRecharge (cookie = '') {
-  const caches = (globalThis.__gokPayShot ||= new Map())
-  const hit = caches.get(cookie)
-  if (hit && Date.now() - hit.at < CACHE_MS) return hit.buf
+export async function shotRecharge () {
+  const cache = (globalThis.__gokPayShot ||= { buf: null, at: 0 })
+  if (cache.buf && Date.now() - cache.at < CACHE_MS) return cache.buf
 
   const browser = await getBrowser()
   const page = await browser.newPage()
   try {
     await page.setUserAgent(UA)
     await page.setViewport({ width: 430, height: 932, deviceScaleFactor: 2, isMobile: true, hasTouch: true })
-    const cookies = parseCookies(cookie)
-    if (cookies.length) await page.setCookie(...cookies)
     await page.goto(PAGE_URL, { waitUntil: 'networkidle2', timeout: 60000 })
     await sleep(1200)
 
@@ -65,8 +54,8 @@ export async function shotRecharge (cookie = '') {
     await sleep(300)
 
     const buf = await page.screenshot({ fullPage: true, type: 'jpeg', quality: 92 })
-    if (caches.size >= 8) caches.delete(caches.keys().next().value)
-    caches.set(cookie, { buf, at: Date.now() })
+    cache.buf = buf
+    cache.at = Date.now()
     return buf
   } finally {
     await page.close().catch(() => {})

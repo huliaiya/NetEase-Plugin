@@ -47,3 +47,7 @@ skyToken: ''
 
 # 大神签名服务地址（手机端「大神签名服务」App，锅巴面板可改）
 appSignerUrl: 'http://192.168.1.6:18801'
+
+# 每日自动签到（蛋仔派对 + 光·遇），每天到 autoCheckinTime 自动调用一次（默认开启）
+autoCheckin: true
+autoCheckinTime: '08:00'

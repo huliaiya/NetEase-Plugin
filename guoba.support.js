@@ -139,6 +139,22 @@ export function supportGuoba () {
           componentProps: { placeholder: 'http://192.168.1.6:18801' }
         },
 
+        { component: 'SOFT_GROUP_BEGIN', label: '自动签到' },
+        {
+          field: 'config.autoCheckin',
+          label: '每日自动签到',
+          bottomHelpMessage: '每天到点自动签到（蛋仔派对 + 光·遇），需要签名服务已配置会话；默认开启。',
+          component: 'Switch',
+          componentProps: {}
+        },
+        {
+          field: 'config.autoCheckinTime',
+          label: '自动签到时间',
+          bottomHelpMessage: '24 小时制 HH:MM，按服务器本地时间，默认 08:00。',
+          component: 'Input',
+          componentProps: { placeholder: '08:00' }
+        },
+
         { component: 'SOFT_GROUP_BEGIN', label: '高级' },
         {
           field: 'dashen.glVersion',
@@ -177,9 +193,10 @@ export function supportGuoba () {
           const field = rest.join('.')
           if (!field) continue
           if (group === 'config') {
-            if (field === 'randomBg') value = value === true || value === 'true' || value === 1 || value === '1'
+            if (field === 'randomBg' || field === 'autoCheckin') value = value === true || value === 'true' || value === 1 || value === '1'
             else if (numeric.has(field)) value = Math.max(0, Number(value) || 0)
             else if (field === 'appSignerUrl') value = String(value || '').trim().replace(/\/+$/, '')
+            else if (field === 'autoCheckinTime') value = /^([01]?\d|2[0-3]):[0-5]\d$/.test(String(value || '').trim()) ? String(value).trim() : '08:00'
             Config.modify('config', field, value)
           } else if (group === 'dashen') {
             Config.modify('config', `dashen.${field}`, value)

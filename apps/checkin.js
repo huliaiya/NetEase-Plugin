@@ -1,11 +1,81 @@
 import { appPost, signerSession } from '../utils/appApi.js'
 import { signerBase, SIGNER_GROUP_HINT, SIGNER_MISSING_TEXT } from '../utils/appSigner.js'
+import fs from 'node:fs'
+import path from 'node:path'
+import { PluginData } from '#components'
+import Config from '#components/Config.js'
 
 const SIGNIN_URL = 'https://god-exp.gameyw.netease.com/v1/exp/user/square/signIn'
 
 const TARGETS = {
   dz: { name: '蛋仔派对', squareId: '60054a7dd5456877d226706e' },
   sky: { name: '光·遇', squareId: '5cb546a0d5456870b97d9424' }
+}
+
+const AUTO_STATE_FILE = path.join(PluginData, 'checkin_state.json')
+
+function readAutoState () {
+  try {
+    return JSON.parse(fs.readFileSync(AUTO_STATE_FILE, 'utf8')) || {}
+  } catch {
+    return {}
+  }
+}
+
+function writeAutoState (state) {
+  try {
+    fs.mkdirSync(PluginData, { recursive: true })
+    fs.writeFileSync(AUTO_STATE_FILE, JSON.stringify(state))
+  } catch (err) {
+    globalThis.logger?.warn?.(`[网易自动签到] 写入状态失败：${err?.message || err}`)
+  }
+}
+
+function dayKey () {
+  const d = new Date()
+  return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`
+}
+
+async function autoSignOne (target) {
+  try {
+    const json = await appPost(SIGNIN_URL, { squareId: target.squareId }, { squareId: target.squareId })
+    if (json.code === 200) return '签到成功'
+    if (json.code === 40951) return '今日已签到'
+    return `失败：${json.errmsg || json.code || '未知错误'}`
+  } catch (err) {
+    return `失败：${err?.message || err}`
+  }
+}
+
+async function autoCheckinTick () {
+  if (Config.get('config', 'autoCheckin', true) === false) return
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(Config.get('config', 'autoCheckinTime', '08:00') || '').trim())
+  if (!m) return
+  const now = new Date()
+  if (now.getHours() * 60 + now.getMinutes() < Number(m[1]) * 60 + Number(m[2])) return
+  const state = readAutoState()
+  if (state.lastDate === dayKey()) return
+  if (!signerBase()) return
+  const sess = await signerSession()
+  if (!sess || !sess.ok || !sess.hasUrsToken) return
+  const results = []
+  for (const t of [TARGETS.dz, TARGETS.sky]) results.push(`${t.name}: ${await autoSignOne(t)}`)
+  const ok = results.some(r => r.includes('签到成功') || r.includes('已签到'))
+  if (ok) {
+    state.lastDate = dayKey()
+    state.at = Date.now()
+    state.result = results.join(' | ')
+    writeAutoState(state)
+  }
+  globalThis.logger?.mark?.(`[网易自动签到] ${results.join(' | ')}`)
+}
+
+function ensureAutoCheckinTimer () {
+  if (globalThis.__gokAutoCheckinTimer) return
+  globalThis.__gokAutoCheckinTimer = setInterval(() => {
+    autoCheckinTick().catch(err => globalThis.logger?.warn?.(`[网易自动签到] ${err?.message || err}`))
+  }, 60 * 1000)
+  setTimeout(() => { autoCheckinTick().catch(() => {}) }, 15000)
 }
 
 function fmtUptime (s) {
@@ -29,6 +99,7 @@ export class NetEaseCheckin extends plugin {
         { reg: '^#(?:网易)?签名(?:服务)?状态$', fnc: 'signerStatus' }
       ]
     })
+    ensureAutoCheckinTimer()
   }
 
   async checkin (e, target) {

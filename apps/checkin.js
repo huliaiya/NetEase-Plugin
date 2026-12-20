@@ -10,7 +10,43 @@ const SIGNIN_URL = 'https://god-exp.gameyw.netease.com/v1/exp/user/square/signIn
 
 const TARGETS = {
   dz: { name: '蛋仔派对', squareId: '60054a7dd5456877d226706e' },
-  sky: { name: '光·遇', squareId: '5cb546a0d5456870b97d9424' }
+  sky: { name: '光·遇', squareId: '5cb546a0d5456870b97d9424', welfare: true }
+}
+
+const INCENTIVE_TYPES = ['VIDEO_NEW_USER_GUIDE', 'CONTINUE_SIGN_IN', 'VIDEO_WATCH_COUNT', 'VIDEO_CUMULATIVE_DURATION', 'VIDEO_LONG_CUMULATIVE_DURATION', 'VIDEO_FIXED_DURATION', 'CURRENCY_CUMULATIVE', 'TREASURE_BOX']
+
+/** 光遇福利中心的连续签到（CONTINUE_SIGN_IN）任务 */
+async function skyWelfareCheckin () {
+  try {
+    const listJson = await appPost('https://god-incentive.gameyw.netease.com/v1/incentive/task/list/info', {
+      squareId: TARGETS.sky.squareId, types: INCENTIVE_TYPES, returnWatchTime: true
+    })
+    const arr = Array.isArray(listJson?.result) ? listJson.result : []
+    const task = arr.find(t => t.type === 'CONTINUE_SIGN_IN')
+    if (!task) return { ok: false, reason: '没找到福利中心签到任务' }
+    const st = task.userStatuses || {}
+    if (st.todayFinish) return { ok: true, detail: '今天已经签到过了' }
+    const r = await appPost('https://god-incentive.gameyw.netease.com/v1/incentive/task/do-and-grant', {
+      squareId: TARGETS.sky.squareId,
+      appKey: 'ma75',
+      taskId: task.id,
+      taskType: 'CONTINUE_SIGN_IN',
+      currentProgress: st.progress ?? 0,
+      reportedWatchTime: true,
+      feedIds: []
+    })
+    if (r?.code === 200 && r.result) {
+      const res = r.result
+      return { ok: true, detail: `签到成功（+${res.grantAmount ?? 0} 冬冬币，连续 ${res.progress ?? '?'} 天）` }
+    }
+    return { ok: false, reason: r?.errmsg || `code=${r?.code}` }
+  } catch (err) {
+    return { ok: false, reason: err?.message || String(err) }
+  }
+}
+
+function welfareText (wf) {
+  return wf.ok ? `福利中心：${wf.detail}` : `福利中心签到失败：${wf.reason}`
 }
 
 const AUTO_STATE_FILE = path.join(PluginData, 'checkin_state.json')
@@ -40,16 +76,21 @@ function dayKey () {
 async function autoSignOne (target) {
   try {
     const json = await appPost(SIGNIN_URL, { squareId: target.squareId }, { squareId: target.squareId })
+    let out
     if (json.code === 200) {
       const r = json.result || {}
       const parts = []
       if (r.changeExp != null) parts.push(`经验 +${r.changeExp}`)
       if (r.completeCount != null) parts.push(`累计签到 ${r.completeCount} 次`)
       if (r.ranking != null) parts.push(`排名 ${r.ranking}`)
-      return { name: target.name, ok: true, detail: parts.join(' · ') || '签到成功' }
+      out = { name: target.name, ok: true, detail: parts.join(' · ') || '签到成功' }
+    } else if (json.code === 40951) {
+      out = { name: target.name, ok: true, detail: '今天已经签到过了' }
+    } else {
+      return { name: target.name, ok: false, reason: json.errmsg || `code=${json.code}` }
     }
-    if (json.code === 40951) return { name: target.name, ok: true, detail: '今天已经签到过了' }
-    return { name: target.name, ok: false, reason: json.errmsg || `code=${json.code}` }
+    if (target.welfare) out.detail += ` · ${welfareText(await skyWelfareCheckin())}`
+    return out
   } catch (err) {
     return { name: target.name, ok: false, reason: err?.message || String(err) }
   }
@@ -148,16 +189,21 @@ export class NetEaseCheckin extends plugin {
       const sess = await signerSession()
       if (!sess || !sess.ok || !sess.hasUrsToken) return this.reply('签名服务里还没有大神账号会话。\n' + SIGNER_GROUP_HINT)
       const json = await appPost(SIGNIN_URL, { squareId: target.squareId }, { squareId: target.squareId })
+      let msg
       if (json.code === 200) {
         const r = json.result || {}
         const extra = []
         if (r.completeCount != null) extra.push(`累计签到 ${r.completeCount} 次`)
         if (r.changeExp != null) extra.push(`经验 +${r.changeExp}`)
         if (r.ranking != null) extra.push(`排名 ${r.ranking}`)
-        return this.reply(`${target.name} 签到成功${extra.length ? `（${extra.join('，')}）` : ''}`)
+        msg = `${target.name} 签到成功${extra.length ? `（${extra.join('，')}）` : ''}`
+      } else if (json.code === 40951) {
+        msg = `${target.name} 今天已经签到过了。`
+      } else {
+        msg = `${target.name} 签到失败：${json.errmsg || json.code || '未知错误'}`
       }
-      if (json.code === 40951) return this.reply(`${target.name} 今天已经签到过了。`)
-      return this.reply(`${target.name} 签到失败：${json.errmsg || json.code || '未知错误'}`)
+      if (target.welfare) msg += `\n${welfareText(await skyWelfareCheckin())}`
+      return this.reply(msg)
     } catch (err) {
       const hint = /签名/.test(err?.message || '') ? `\n${SIGNER_GROUP_HINT}` : ''
       return this.reply(`${target.name} 签到失败：${err.message}${hint}`)

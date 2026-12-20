@@ -17,7 +17,7 @@ export class NetEaseSky extends plugin {
       event: 'message',
       priority: 110,
       rule: [
-        { reg: '^#(光遇)?王国日记$', fnc: 'diary' }
+        { reg: '^#光遇王国日记$', fnc: 'diary' }
       ]
     })
   }

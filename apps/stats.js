@@ -120,8 +120,11 @@ export class NetEaseStats extends plugin {
     friends: (d?.friend_rank || []).slice(0, 6).map(fr => ({ ...fr, rankInfo: rank.friendRank(fr), medal: ["gold","silver","bronze"][Number(fr.index)-1] || "" })),
     seasonRank: rank.seasonRank(d?.max_pvp_level, d?.max_pvp_level_score),
     trend: (() => {
-      const arr = d?.pvp_trend || []
-      const mx = maxTrend(d)
+      const raw = d?.pvp_trend || []
+      // 段位趋势最多显示最近 5 个段位点：更早的低段位（如已经不是的低段位、无数据的日期）不再显示
+      let arr = raw.filter(pt => pt.value != null && pt.value !== '')
+      if (arr.length > 5) arr = arr.slice(-5)
+      const mx = Math.max(1, ...arr.map(p => Number(p.value) || 0))
       const W = 728, H = 240, padX = 34, top = 66, bottom = 14
       const n = arr.length || 1
       const pts = arr.map((pt, i) => {

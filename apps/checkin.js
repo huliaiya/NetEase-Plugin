@@ -284,6 +284,11 @@ export class NetEaseCheckin extends plugin {
       todaySigned: s?.todaySigned ?? '-',
       totalRequests: s?.totalRequests ?? '-',
       totalSigned: s?.totalSigned ?? '-',
+      activeThreads: s?.activeThreads ?? '-',
+      poolSize: s?.poolSize ?? '-',
+      queuedTasks: s?.queuedTasks ?? '-',
+      queueCapacity: s?.queueCapacity ?? '-',
+      completedTasks: s?.completedTasks ?? '-',
       serverTime: new Date(s?.serverTime || Date.now()).toLocaleString('zh-CN', { hour12: false }),
       err: err ? `无法连接：${err}` : ''
     }
@@ -304,7 +309,8 @@ export class NetEaseCheckin extends plugin {
       `今日已处理请求：${data.todayRequests}`,
       `今日已签名：${data.todaySigned}`,
       `累计已处理请求：${data.totalRequests}`,
-      `累计已签名：${data.totalSigned}`
+      `累计已签名：${data.totalSigned}`,
+      `并发队列：活跃 ${data.activeThreads}/${data.poolSize} · 排队 ${data.queuedTasks}/${data.queueCapacity} · 已完成 ${data.completedTasks}`
     ].join('\n'))
   }
 

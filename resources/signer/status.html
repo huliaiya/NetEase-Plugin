@@ -64,6 +64,9 @@
     <div class="rows">
       <div class="row"><span class="k">运行时长</span><span class="v">{{ uptimeText }}</span></div>
       <div class="row"><span class="k">服务器时间</span><span class="v">{{ serverTime }}</span></div>
+      <div class="row"><span class="k">活跃线程 / 线程池</span><span class="v">{{ activeThreads }} / {{ poolSize }}</span></div>
+      <div class="row"><span class="k">排队中 / 队列容量</span><span class="v">{{ queuedTasks }} / {{ queueCapacity }}</span></div>
+      <div class="row"><span class="k">已完成任务</span><span class="v">{{ completedTasks }}</span></div>
     </div>
     {{ if err }}<div class="err">{{ err }}</div>{{ /if }}
   </div>

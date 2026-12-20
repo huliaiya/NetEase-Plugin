@@ -18,6 +18,34 @@ function clearSession (qq) {
   sessions.delete(qq)
 }
 
+/** 多通道通知：优先旧事件回复，失败则主动私聊（官方机器人会话过期时兜底） */
+async function notify (qq, e, text) {
+  try {
+    if (e?.reply) { await e.reply(text); return true }
+  } catch (err) {
+    globalThis.logger?.warn?.(`[网易登录] 事件回复失败，改私聊：${err?.message || err}`)
+  }
+  try {
+    if (typeof Bot !== 'undefined' && Bot.pickFriend) {
+      const friend = Bot.pickFriend(qq)
+      if (friend) { await friend.sendMsg(text); return true }
+    }
+  } catch (err) {
+    globalThis.logger?.warn?.(`[网易登录] pickFriend 私聊失败：${err?.message || err}`)
+  }
+  // 最后兜底：用当前 bot 主动发私聊（多账号框架下指定 self_id）
+  try {
+    if (typeof Bot !== 'undefined' && Bot.sendFriendMsg) {
+      await Bot.sendFriendMsg(e?.self_id || '', qq, text)
+      return true
+    }
+  } catch (err) {
+    globalThis.logger?.warn?.(`[网易登录] sendFriendMsg 失败：${err?.message || err}`)
+  }
+  globalThis.logger?.error?.(`[网易登录] 通知发送失败：${text}`)
+  return false
+}
+
 export class NetEaseLogin extends plugin {
   constructor () {
     super({
@@ -72,14 +100,18 @@ export class NetEaseLogin extends plugin {
       const s = sessions.get(qq)
       if (!s || Date.now() - s.startedAt > QR_TTL) {
         clearSession(qq)
-        await e.reply('二维码已过期，重新发 #网易登录。').catch(() => {})
+        await notify(qq, e, '二维码已过期，重新发 #网易登录。')
         return
       }
       try {
         const state = await dashenLogin.poll(s.uuid)
+        globalThis.logger?.debug?.(`[网易登录] 轮询 qq=${qq} state=${JSON.stringify(state)}`)
         if (state === 'waiting') return
         if (state === 'scanned') {
-          if (!s.notified) { s.notified = true; await e.reply('已检测到扫码，请在 App 里点「确认登录」…').catch(() => {}) }
+          if (!s.notified) { s.notified = true; await notify(qq, e, '已检测到扫码，请在 App 里点「确认登录」…') }
+          // 用户可能已点确认但 status 滞后，试着完成登录（finish 内会二次校验）
+          const ok = await this.finishLogin(qq, e, s.uuid)
+          if (ok) { clearInterval(timer); timers.delete(qq) }
           return
         }
         if (state !== 'confirmed') return
@@ -127,11 +159,14 @@ export class NetEaseLogin extends plugin {
       }
 
       const roleLines = (cred.roles || []).map(r => `· ${r.game} ${r.nick || r.roleId}`).join('\n')
-      await this.reply(`扫码登录成功！已自动绑定 ${bound} 个游戏角色：\n${roleLines || '（没拉到角色，可手动 #绑定网易 <角色ID>）'}\n直接发 #蛋仔战绩 查询。`)
+      globalThis.logger?.info?.(`[网易登录] qq=${qq} 登录成功，绑定 ${bound} 个角色`)
+      await notify(qq, e, `扫码登录成功！已自动绑定 ${bound} 个游戏角色：\n${roleLines || '（没拉到角色，可手动 #绑定网易 <角色ID>）'}\n直接发 #蛋仔战绩 查询。`)
       return true
     } catch (err) {
       if (err?.code === 409) return false // 还没真正确认，交给轮询继续等
-      return this.reply(`登录完成失败：${err.message}`)
+      globalThis.logger?.error?.(`[网易登录] qq=${qq} 登录失败：${err?.stack || err?.message || err}`)
+      await notify(qq, e, `登录完成失败：${err.message}`)
+      return false
     }
   }
 

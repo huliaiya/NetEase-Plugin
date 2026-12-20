@@ -64,6 +64,8 @@ export class NetEaseCheckin extends plugin {
         `版本：v${s.version || '-'}`,
         `地址：${base}`,
         `运行时长：${fmtUptime(s.uptime)}`,
+        `今日已处理请求：${s.todayRequests ?? '-'}`,
+        `今日已签名：${s.todaySigned ?? '-'}`,
         `累计已处理请求：${s.totalRequests ?? '-'}`,
         `累计已签名：${s.totalSigned ?? '-'}`
       ].join('\n'))

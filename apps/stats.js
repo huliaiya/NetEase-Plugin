@@ -94,7 +94,7 @@ export class NetEaseStats extends plugin {
         { reg: '^#蛋仔周报$', fnc: 'weekly' },
         { reg: '^#蛋仔好友$', fnc: 'friends' },
         { reg: '^#(蛋仔|光遇)充值活动$', fnc: 'recharge' },
-        { reg: '^#充值活动(\\s+.+)?$', fnc: 'recharge' }
+        { reg: '^#充值活动(\\s*.+)?$', fnc: 'recharge' }
       ]
     })
   }
@@ -109,7 +109,7 @@ export class NetEaseStats extends plugin {
       if (msg === '#蛋仔充值活动') game = findRechargeGame('u5')
       else if (msg === '#光遇充值活动') game = findRechargeGame('ma75')
       else {
-        const m = msg.match(/^#充值活动\s+(.+)$/)
+        const m = msg.match(/^#充值活动\s*(.+)$/)
         if (m) game = findRechargeGame(m[1])
       }
       if (!game) return this.reply('没找到这个游戏的充值活动，发 #充值活动 看可查列表。')

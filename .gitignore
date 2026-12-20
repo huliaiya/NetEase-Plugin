@@ -1,0 +1,21 @@
+# 用户配置（含登录凭据，绝不上传）
+config/config/
+
+# 运行时数据（绑定表、token、缓存）
+data/
+*.log
+
+# 依赖
+node_modules/
+
+# 系统与编辑器
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# 抓包 / 凭据类文件
+*.har
+*.pcap
+*.token
+.env

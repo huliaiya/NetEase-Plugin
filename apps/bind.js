@@ -1,0 +1,55 @@
+import authStore from '../utils/authStore.js'
+
+export class NetEaseBind extends plugin {
+  constructor () {
+    super({
+      name: '网易_绑定',
+      dsc: '网易游戏账号绑定',
+      event: 'message',
+      priority: 100,
+      rule: [
+        { reg: '^#绑定网易$', fnc: 'bindHelp' },
+        { reg: '^#绑定网易\\s+(\\S+)(?:\\s+(\\S+))?$', fnc: 'bind' },
+        { reg: '^#我的网易$', fnc: 'list' },
+        { reg: '^#切换网易\\s*(\\d+)$', fnc: 'switch' },
+        { reg: '^#删除网易\\s*(\\d+)$', fnc: 'remove' }
+      ]
+    })
+  }
+
+  bindHelp () {
+    return this.reply('发 #绑定网易 <roleId> [昵称] 绑定游戏角色。\nroleId 从网易大神战绩页抓包获取，见 README。')
+  }
+
+  async bind (e) {
+    const m = String(e.msg).match(/^#绑定网易\s+(\S+)(?:\s+(\S+))?/)
+    const roleId = m?.[1]
+    const nickname = m?.[2] || ''
+    if (!roleId) return this.bindHelp()
+    const count = authStore.addBinding(e.user_id, { roleId, uid: '', nickname, avatar: '' })
+    return this.reply(`已绑定第 ${count} 个游戏角色（roleId: ${roleId}）。\n发 #我的网易 查看，#切换网易 <序号> 切换。`)
+  }
+
+  list (e) {
+    const list = authStore.listBindings(e.user_id)
+    if (!list.length) return this.reply('你还没绑定游戏角色。发 #绑定网易 <roleId> 开始。')
+    const cur = authStore.currentIndex(e.user_id)
+    const lines = list.map((b, i) => `${i + 1}. ${b.nickname || b.roleId}${i === cur ? '（当前）' : ''}`)
+    return this.reply(`你的游戏角色：\n${lines.join('\n')}`)
+  }
+
+  switch (e) {
+    const m = String(e.msg).match(/^#切换网易\s*(\d+)/)
+    const idx = Number(m?.[1]) - 1
+    const b = authStore.switchBinding(e.user_id, idx)
+    if (!b) return this.reply('序号无效，发 #我的网易 看列表。')
+    return this.reply(`已切换到 ${b.nickname || b.roleId}`)
+  }
+
+  remove (e) {
+    const m = String(e.msg).match(/^#删除网易\s*(\d+)/)
+    const idx = Number(m?.[1]) - 1
+    if (!authStore.removeBinding(e.user_id, idx)) return this.reply('序号无效，发 #我的网易 看列表。')
+    return this.reply('已删除该角色。')
+  }
+}

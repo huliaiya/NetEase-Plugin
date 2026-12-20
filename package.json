@@ -1,0 +1,19 @@
+{
+  "name": "netease-plugin",
+  "version": "0.1.0",
+  "description": "TRSS-Yunzai 网易游戏插件：网易大神战绩、赛季、周报、好友数据查询",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "check": "node --check index.js && node --check apps/bind.js && node --check apps/stats.js && node --check apps/help.js"
+  },
+  "dependencies": {
+    "yaml": "^2.2.2"
+  },
+  "imports": {
+    "#components": "./components/index.js",
+    "#components/*": "./components/*",
+    "#utils": "./utils/index.js",
+    "#utils/*": "./utils/*"
+  }
+}

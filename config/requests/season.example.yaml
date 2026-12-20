@@ -1,0 +1,25 @@
+# 自定义接口模板（可选）
+# 不填就走 utils/api.js 里内置的三个真实接口，已经能用。
+# 只有网易改接口时，才复制本文件改成 season.yaml / weekly.yaml / friends.yaml 覆盖。
+#
+# 可用占位符（第一步 getReportToken 换到的值 + 配置）：
+#   {token}      战绩专用 token（每次请求前自动从 getReportToken 换）
+#   {dts}        数据日期 day（同上）
+#   {game}       appKey，默认 u5
+#   {server}     区服，默认 1
+#   {role_id}    当前角色 ID
+#   {season_id}  当前赛季 ID（自动取）
+#   {now}        当前毫秒时间戳
+#   {nonce}      随机 UUID
+
+name: 赛季战绩
+method: GET
+url: 'https://a19-v3-bigdata.gameyw.netease.com/a19-bigdata/apis/outer/u5/battle/role/detail'
+headers: {}
+params:
+  dts: '{dts}'
+  server: '{server}'
+  role_id: '{role_id}'
+  token: '{token}'
+  game: '{game}'
+  season_id: '{season_id}'

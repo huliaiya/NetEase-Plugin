@@ -1,0 +1,29 @@
+# 网易大神凭据。
+# gl-token 是登录态会话 token（app 登录后拿到），全局复用，不是每次变。
+# 获取方式：见 README「抓包清单」。扫码登录 / 邮箱密码登录后从请求头 gl-token 取。
+dashen:
+  # 扫码登录成功后自动保存（无需手填）
+  cookie: ''
+  reportToken: ''
+  dts: ''
+  glToken: ''
+  glUid: ''
+  glDeviceId: ''
+  glVersion: '4.28.0'
+  glClientType: '50'
+  glSource: 'URS'
+
+# 查询目标游戏：u5 = 蛋仔派对（网易大神内部 appKey）
+gameId: 'u5'
+
+# 区服，抓包里 server=1
+server: '1'
+
+# 默认查谁：绑定表里的第几个角色（0 = 第一个）
+defaultIndex: 0
+
+# 数据缓存分钟数，避免频繁打接口
+cacheMinutes: 10
+
+# 出图
+renderBackground: ''

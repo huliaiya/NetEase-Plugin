@@ -169,9 +169,9 @@ export function supportGuoba () {
         {
           field: 'config.autoCheckinNotifyGroup',
           label: '通知群号',
-          bottomHelpMessage: '要发签到结果图的群号，留空则不发。',
-          component: 'Input',
-          componentProps: { placeholder: '群号' }
+          bottomHelpMessage: '要发签到结果图的群，下拉选机器人的群（可搜索），留空则不发。',
+          component: 'GSelectGroup',
+          componentProps: { single: true, placeholder: '选择通知群' }
         },
 
         { component: 'SOFT_GROUP_BEGIN', label: '高级' },
@@ -215,7 +215,10 @@ export function supportGuoba () {
             if (field === 'randomBg' || field === 'autoCheckin' || field === 'autoCheckinNotify') value = value === true || value === 'true' || value === 1 || value === '1'
             else if (numeric.has(field)) value = Math.max(0, Number(value) || 0)
             else if (field === 'appSignerUrl') value = String(value || '').trim().replace(/\/+$/, '')
-            else if (field === 'autoCheckinNotifyGroup') value = String(value || '').trim()
+            else if (field === 'autoCheckinNotifyGroup') {
+              if (Array.isArray(value)) value = value[0]
+              value = String(value ?? '').trim()
+            }
             else if (field === 'autoCheckinTime') value = /^([01]?\d|2[0-3]):[0-5]\d$/.test(String(value || '').trim()) ? String(value).trim() : '08:00'
             else if (field === 'gameId') value = value === 'ma75' ? 'ma75' : 'u5'
             Config.modify('config', field, value)

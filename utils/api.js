@@ -84,9 +84,9 @@ async function getReportToken (binding, type = 'weekly') {
   return data
 }
 
-/** 取当前赛季 ID：按服务端时间落在哪个赛季区间判断，取不到则回落配置/最新赛季 */
-async function currentSeasonId () {
-  const key = 'seasonId:current'
+/** 取当前赛季信息（ID + 名称）：按服务端时间落在哪个赛季区间判断 */
+async function currentSeason () {
+  const key = 'seasonInfo:current'
   const hit = cache.get(key)
   if (hit && Date.now() - hit.at < REPORT_TOKEN_TTL) return hit.data
   try {
@@ -98,12 +98,16 @@ async function currentSeasonId () {
     const list = json.result || []
     const now = Date.now()
     const cur = list.find(s => now >= s.startTime && now <= s.endTime) || list[0]
-    const id = String(cur?.seasonId || '')
-    if (id) cache.set(key, { at: Date.now(), data: id })
-    return id
+    const data = { id: String(cur?.seasonId || ''), name: cur?.seasonName || '' }
+    if (data.id) cache.set(key, { at: Date.now(), data })
+    return data
   } catch {
-    return ''
+    return { id: '', name: '' }
   }
+}
+
+async function currentSeasonId () {
+  return (await currentSeason()).id
 }
 
 function fill (value, ctx) {
@@ -177,4 +181,4 @@ export async function call (name, binding, opts = {}) {
   return data
 }
 
-export default { call }
+export default { call, currentSeason }

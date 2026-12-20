@@ -113,8 +113,9 @@ export class NetEaseStats extends plugin {
     }
   }
 
-  season (e) { return this.query(e, 'role', '蛋仔派对赛季战绩', roleView, 'stats/index', d => ({
+  season (e) { return this.query(e, 'role', '蛋仔派对赛季战绩', roleView, 'stats/index', async d => ({
     d: { ...d, party_review: (d?.party_review || []).slice(0, 6) },
+    seasonName: (await api.currentSeason()).name || '',
     partyReview: (d?.party_review || []).slice(0, 6).map(rv => ({ ...rv, typeLabel: (REVIEW_TYPES[rv.type] || ['派对', 'single'])[0], typeName: (REVIEW_TYPES[rv.type] || ['', 'single'])[1] })),
     friends: (d?.friend_rank || []).slice(0, 6).map(fr => ({ ...fr, rankInfo: rank.friendRank(fr), medal: ["gold","silver","bronze"][Number(fr.index)-1] || "" })),
     seasonRank: rank.seasonRank(d?.max_pvp_level, d?.max_pvp_level_score),

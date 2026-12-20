@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    width: 760px; padding: 40px;
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+    color: #1b2540; position: relative;
+    transform: scale(2); transform-origin: 0 0;
+    background: linear-gradient(135deg, #e9f2ff 0%, #f3e8ff 52%, #dff7ff 100%);
+  }
+  .card {
+    background: rgba(255, 255, 255, .72);
+    border: 1px solid rgba(255, 255, 255, .9);
+    border-radius: 26px; padding: 36px 34px;
+    box-shadow: 0 18px 46px rgba(72, 94, 160, .16);
+    text-align: center;
+  }
+  .title { font-size: 28px; font-weight: 800; letter-spacing: 2px; color: #1b2540; }
+  .name { font-size: 44px; font-weight: 900; margin-top: 22px; word-break: break-all; }
+  .game {
+    display: inline-block; margin-top: 16px; font-size: 16px; font-weight: 700;
+    color: #3b6ef2; background: #e6eeff; border-radius: 999px; padding: 4px 18px;
+  }
+  .tip { margin-top: 24px; font-size: 15px; color: #7a86a3; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="title">已切换当前角色</div>
+    <div class="name">{{ name }}</div>
+    {{ if game }}<div class="game">{{ game }}</div>{{ /if }}
+    <div class="tip">之后该游戏的查询用这个角色 · #我的网易 查看全部</div>
+  </div>
+</body>
+</html>

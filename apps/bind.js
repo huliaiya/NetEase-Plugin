@@ -52,12 +52,21 @@ export class NetEaseBind extends plugin {
     return this.reply(`你的游戏角色：\n${lines.join('\n')}`)
   }
 
-  switch (e) {
+  async switch (e) {
     const m = String(e.msg).match(/^#切换网易\s*(\d+)/)
     const idx = Number(m?.[1]) - 1
     const b = authStore.switchBinding(e.user_id, idx)
     if (!b) return this.reply('序号无效，发 #我的网易 看列表。')
-    return this.reply(`已切换到 ${b.nickname || b.roleId}${b.game ? `（${b.game}）` : ''}`)
+    const name = b.nickname || b.roleId
+    if (e?.runtime?.render) {
+      try {
+        await e.runtime.render('NetEase-Plugin', 'bind/switched', { name, game: b.game || '', imgType: 'png' })
+        return true
+      } catch (err) {
+        globalThis.logger?.warn?.(`[切换网易] 渲染失败，回退文字：${err?.message || err}`)
+      }
+    }
+    return this.reply(`已切换到 ${name}${b.game ? `（${b.game}）` : ''}`)
   }
 
   remove (e) {

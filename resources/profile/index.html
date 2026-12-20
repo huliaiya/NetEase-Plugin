@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    width: 760px; padding: 40px;
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+    color: #1b2540; position: relative;
+    transform: scale(2); transform-origin: 0 0;
+    background: linear-gradient(135deg, #e9f2ff 0%, #f3e8ff 52%, #dff7ff 100%);
+  }
+  .card {
+    background: rgba(255, 255, 255, .72);
+    border: 1px solid rgba(255, 255, 255, .9);
+    border-radius: 26px; padding: 30px 34px;
+    box-shadow: 0 18px 46px rgba(72, 94, 160, .16);
+  }
+  .head { display: flex; align-items: center; gap: 18px; }
+  .avatar { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; border: 3px solid #fff; box-shadow: 0 6px 18px rgba(72, 94, 160, .22); background: #dfe7f5; flex-shrink: 0; }
+  .who { min-width: 0; }
+  .nick { font-size: 30px; font-weight: 800; }
+  .uid { font-size: 13px; color: #7a86a3; margin-top: 6px; word-break: break-all; }
+  .intro { font-size: 15px; color: #5b6785; margin-top: 8px; }
+  .stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 22px; }
+  .stat { background: rgba(255, 255, 255, .85); border-radius: 16px; padding: 14px 8px; text-align: center; }
+  .num { font-size: 26px; font-weight: 800; }
+  .lbl { font-size: 13px; color: #7a86a3; margin-top: 4px; }
+  .sec-title { font-size: 17px; font-weight: 800; margin: 24px 0 10px; }
+  .roles { background: rgba(255, 255, 255, .85); border-radius: 18px; padding: 4px 20px; }
+  .role { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #eef1f8; }
+  .role:last-child { border-bottom: none; }
+  .role img { width: 44px; height: 44px; border-radius: 12px; object-fit: cover; flex-shrink: 0; background: #e6eeff; }
+  .role .mid { min-width: 0; }
+  .role .n { font-weight: 700; font-size: 16px; }
+  .role .g { font-size: 13px; color: #7a86a3; margin-top: 2px; }
+  .role .lv { margin-left: auto; font-size: 14px; font-weight: 700; color: #3b6ef2; background: #e6eeff; border-radius: 999px; padding: 3px 12px; flex-shrink: 0; }
+  .empty { color: #7a86a3; font-size: 15px; padding: 12px 0; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="head">
+      <img class="avatar" src="{{ user.icon }}" referrerpolicy="no-referrer">
+      <div class="who">
+        <div class="nick">{{ user.nick }}</div>
+        <div class="uid">大神号 {{ user.uid }}{{ if user.createText }} · 注册于 {{ user.createText }}{{ /if }}</div>
+        {{ if user.intro }}<div class="intro">{{ user.intro }}</div>{{ /if }}
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="num">{{ record.followerCount }}</div><div class="lbl">粉丝</div></div>
+      <div class="stat"><div class="num">{{ record.followingCount }}</div><div class="lbl">关注</div></div>
+      <div class="stat"><div class="num">{{ record.likeCount }}</div><div class="lbl">获赞</div></div>
+      <div class="stat"><div class="num">{{ record.roleCount }}</div><div class="lbl">角色</div></div>
+      <div class="stat"><div class="num">{{ record.squareCount }}</div><div class="lbl">圈子</div></div>
+    </div>
+    {{ if roles.length }}
+    <div class="sec-title">游戏角色</div>
+    <div class="roles">
+      {{ each roles r }}
+      <div class="role">
+        <img src="{{ r.icon }}" referrerpolicy="no-referrer">
+        <div class="mid">
+          <div class="n">{{ r.nick }}</div>
+          <div class="g">{{ r.game }}{{ if r.serverName }} · {{ r.serverName }}{{ /if }}</div>
+        </div>
+        {{ if r.level }}<div class="lv">Lv.{{ r.level }}</div>{{ /if }}
+      </div>
+      {{ /each }}
+    </div>
+    {{ /if }}
+  </div>
+</body>
+</html>

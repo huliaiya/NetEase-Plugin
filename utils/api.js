@@ -4,6 +4,7 @@ import path from 'node:path'
 import { PluginPath } from '#components'
 import Config from '#components/Config.js'
 import { readYamlFile } from './yamlUtils.js'
+import { appPost } from './appApi.js'
 
 const REQUEST_DIR = path.join(PluginPath, 'config', 'requests')
 const cache = new Map()
@@ -41,47 +42,42 @@ async function getReportToken (binding, type = 'weekly') {
   if (hit && Date.now() - hit.at < REPORT_TOKEN_TTL) return hit.data
 
   const c = cfg()
-  // 优先用当前角色专属 token（扫码时按角色换的，最准）
+  // 按角色走签名服务换战绩 token（与王国日记 getToken 同一套逻辑）
+  try {
+    const json = await appPost(`${GOD_BASE}/v1/app/gameData/getReportToken`, {
+      appKey: binding.appKey || c.gameId || 'u5',
+      roleId: String(binding.roleId),
+      server: String(binding.server || c.server || '1'),
+      source: 1,
+      type
+    })
+    if (json?.code === 200 && json.result?.token) {
+      const data = { token: json.result.token, dts: json.result.day }
+      cache.set(key, { at: Date.now(), data })
+      return data
+    }
+  } catch (err) {
+    globalThis.logger?.warn?.(`[蛋仔战绩] 签名服务 getReportToken 失败：${err?.message || err}`)
+  }
+
+  // 回落：角色专属 token → 用户级凭据 → 全局配置
   if (binding?.reportToken && binding?.dts) {
     const data = { token: binding.reportToken, dts: binding.dts }
     cache.set(key, { at: Date.now(), data })
     return data
   }
-  // 回落用户级凭据
   const own = binding?._creds
   if (own?.reportToken && own?.dts) {
     const data = { token: own.reportToken, dts: own.dts }
     cache.set(key, { at: Date.now(), data })
     return data
   }
-  // 回落全局配置（主人账号 / 手动填的）
   if (c.dashen?.reportToken && c.dashen?.dts) {
     const data = { token: c.dashen.reportToken, dts: c.dashen.dts }
     cache.set(key, { at: Date.now(), data })
     return data
   }
-  const body = {
-    appKey: binding.appKey || c.gameId || 'u5',
-    roleId: String(binding.roleId),
-    server: String(c.server || '1'),
-    source: 1,
-    type
-  }
-  const res = await fetch(`${GOD_BASE}/v1/app/gameData/getReportToken`, {
-    method: 'POST',
-    headers: glHeaders(),
-    body: JSON.stringify(body)
-  })
-  const text = await res.text()
-  if (!res.ok) throw new Error(`getReportToken HTTP ${res.status}: ${text.slice(0, 160)}`)
-  let json
-  try { json = JSON.parse(text) } catch { throw new Error(`getReportToken 非 JSON: ${text.slice(0, 160)}`) }
-  if (json.code !== 200 || !json.result?.token) {
-    throw new Error(`getReportToken 失败: code=${json.code} errmsg=${json.errmsg || ''}`)
-  }
-  const data = { token: json.result.token, dts: json.result.day }
-  cache.set(key, { at: Date.now(), data })
-  return data
+  throw new Error('getReportToken 失败：签名服务不可用且没有本地战绩凭据')
 }
 
 /** 取当前赛季信息（ID + 名称）：按服务端时间落在哪个赛季区间判断 */

@@ -1,5 +1,5 @@
 import { appPost, hasAppCreds } from '../utils/appApi.js'
-import { signerBase } from '../utils/appSigner.js'
+import { signerBase, SIGNER_GROUP_HINT } from '../utils/appSigner.js'
 
 const SIGNIN_URL = 'https://god-exp.gameyw.netease.com/v1/exp/user/square/signIn'
 
@@ -33,7 +33,7 @@ export class NetEaseCheckin extends plugin {
 
   async checkin (e, target) {
     try {
-      if (!hasAppCreds()) return this.reply('还没登录网易大神，请先发 #网易登录 扫码。')
+      if (!hasAppCreds()) return this.reply('还没登录网易大神，请先发 #网易登录 扫码。\n' + SIGNER_GROUP_HINT)
       const json = await appPost(SIGNIN_URL, { squareId: target.squareId }, { squareId: target.squareId })
       if (json.code === 200) {
         const r = json.result || {}
@@ -46,7 +46,8 @@ export class NetEaseCheckin extends plugin {
       if (json.code === 40951) return this.reply(`${target.name} 今天已经签到过了。`)
       return this.reply(`${target.name} 签到失败：${json.errmsg || json.code || '未知错误'}`)
     } catch (err) {
-      return this.reply(`${target.name} 签到失败：${err.message}`)
+      const hint = /签名/.test(err?.message || '') ? `\n${SIGNER_GROUP_HINT}` : ''
+      return this.reply(`${target.name} 签到失败：${err.message}${hint}`)
     }
   }
 

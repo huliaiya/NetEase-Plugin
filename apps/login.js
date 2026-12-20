@@ -2,6 +2,7 @@ import dashenLogin from '../utils/dashenLogin.js'
 import Config from '#components/Config.js'
 import { PluginData } from '#components'
 import authStore from '../utils/authStore.js'
+import { SIGNER_GROUP_HINT } from '../utils/appSigner.js'
 import fs from 'node:fs'
 import path from 'node:path'
 
@@ -72,7 +73,7 @@ export class NetEaseLogin extends plugin {
       const img = await dashenLogin.qrcodeImage(uuid)
       fs.mkdirSync(PluginData, { recursive: true })
       fs.writeFileSync(QR_FILE, img)
-      await this.reply('扫码登录：用大神 App 扫下面的二维码并点确认。\n我会自动检测登录，不用再发指令。')
+      await this.reply('扫码登录：用大神 App 扫下面的二维码并点确认。\n我会自动检测登录，不用再发指令。\n' + SIGNER_GROUP_HINT)
       // 先发图片；只有真发不出去才发链接兜底
       let imageSent = false
       try {

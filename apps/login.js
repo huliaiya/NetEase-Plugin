@@ -43,14 +43,20 @@ export class NetEaseLogin extends plugin {
       const img = await dashenLogin.qrcodeImage(uuid)
       fs.mkdirSync(PluginData, { recursive: true })
       fs.writeFileSync(QR_FILE, img)
-      await this.reply('扫码登录：用大神 App 扫下面的二维码。\n扫完点确认，我会自动检测登录，不用再发指令。')
-      if (typeof segment !== 'undefined') {
-        await e.reply(segment.image(QR_FILE))
-      } else {
-        await e.reply(`[CQ:image,file=${QR_FILE}]`)
+      await this.reply('扫码登录：用大神 App 扫下面的二维码并点确认。\n我会自动检测登录，不用再发指令。')
+      // 先发图片；只有真发不出去才发链接兜底
+      let imageSent = false
+      try {
+        if (typeof segment !== 'undefined') {
+          await e.reply(segment.image(QR_FILE))
+        } else {
+          await e.reply(`[CQ:image,file=${QR_FILE}]`)
+        }
+        imageSent = true
+      } catch (imgErr) {
+        globalThis.logger?.warn?.(`[网易扫码] 二维码图片发送失败，改发链接：${imgErr?.message || imgErr}`)
       }
-      // 兜底：图片发不出来时给链接
-      await this.reply(`图片没显示？打开这个链接扫码：${qrUrl}`)
+      if (!imageSent) await this.reply(`二维码图片发送失败，打开这个链接扫码：${qrUrl}`)
 
       // 自动轮询，不再需要手动确认
       this.startPolling(qq, e)
@@ -71,12 +77,17 @@ export class NetEaseLogin extends plugin {
       }
       try {
         const state = await dashenLogin.poll(s.uuid)
+        if (state === 'waiting') return
+        if (state === 'scanned') {
+          if (!s.notified) { s.notified = true; await e.reply('已检测到扫码，请在 App 里点「确认登录」…').catch(() => {}) }
+          return
+        }
         if (state !== 'confirmed') return
-        // 扫码确认，立即完成登录
-        clearInterval(timer)
-        timers.delete(qq)
-        await this.finishLogin(qq, e, s.uuid)
+        // 扫码确认，尝试完成登录；成功后 finishLogin 内部会清定时器
+        const ok = await this.finishLogin(qq, e, s.uuid)
+        if (ok) { clearInterval(timer); timers.delete(qq) }
       } catch (err) {
+        if (err?.code === 409) return // 待确认，继续轮询
         globalThis.logger?.warn?.(`[网易扫码] 轮询失败：${err?.message || err}`)
       }
     }, POLL_MS)
@@ -111,8 +122,10 @@ export class NetEaseLogin extends plugin {
       }
 
       const roleLines = (cred.roles || []).map(r => `· ${r.game} ${r.nick || r.roleId}`).join('\n')
-      return this.reply(`扫码登录成功！已自动绑定 ${bound} 个游戏角色：\n${roleLines || '（没拉到角色，可手动 #绑定网易 <角色ID>）'}\n直接发 #网易战绩 查询。`)
+      await this.reply(`扫码登录成功！已自动绑定 ${bound} 个游戏角色：\n${roleLines || '（没拉到角色，可手动 #绑定网易 <角色ID>）'}\n直接发 #网易战绩 查询。`)
+      return true
     } catch (err) {
+      if (err?.code === 409) return false // 还没真正确认，交给轮询继续等
       return this.reply(`登录完成失败：${err.message}`)
     }
   }

@@ -54,8 +54,9 @@ class DashenLogin {
     const res = await fetch(`${QR_BASE}/qrcodeauthstatus?product=${PRODUCT}&uuid=${uuid}`, { headers: { referer: 'https://ds.163.com/', 'user-agent': UA } })
     const json = parseLoose(await res.text())
     const code = String(json.retCode)
-    if (code === '408') return 'waiting'
-    if (code === '200' || code === '409') return 'confirmed'
+    if (code === '408') return 'waiting'   // 未扫
+    if (code === '409') return 'scanned'   // 已扫，待在 App 里点确认
+    if (code === '200') return 'confirmed' // 已确认
     if (code === '401' || code === '403' || code === '404') return 'expired'
     return { code, raw: json }
   }
@@ -96,6 +97,12 @@ class DashenLogin {
     // 1. 授权确认（newQrCode=1 不能少，否则 Cookie 全空）
     const auth = await fetch(`${QR_BASE}/qrcodeauth?product=${PRODUCT}&uuid=${uuid}&newQrCode=1`, { headers: common })
     const authJson = parseLoose(await auth.text())
+    if (String(authJson.retCode) === '409') {
+      // 已扫但还没在 App 里点确认，属中间态，让轮询继续等
+      const err = new Error('扫码待确认')
+      err.code = 409
+      throw err
+    }
     if (String(authJson.retCode) !== '200') throw new Error(`扫码授权失败: ${JSON.stringify(authJson).slice(0, 160)}`)
 
     // 2. 换登录 Cookie

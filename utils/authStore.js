@@ -72,6 +72,16 @@ export function getCreds (qq) {
   return all()[String(qq)]?.creds || null
 }
 
+/** 按游戏 appKey / 名称找绑定角色，找不到回落当前角色 */
+export function findByGame (qq, appKey) {
+  const entry = all()[String(qq)]
+  const list = entry?.list || []
+  const hit = list.find(b => String(b.appKey || '').toLowerCase() === String(appKey).toLowerCase() ||
+    String(b.game || '').includes('蛋仔'))
+  if (hit) return { ...hit, _owner: String(qq), _creds: entry?.creds || null }
+  return getBinding(qq)
+}
+
 export function removeBinding (qq, index) {
   const data = all()
   const key = String(qq)
@@ -83,4 +93,4 @@ export function removeBinding (qq, index) {
   return true
 }
 
-export default { listBindings, getBinding, currentIndex, addBinding, switchBinding, setCreds, getCreds, removeBinding }
+export default { listBindings, getBinding, findByGame, currentIndex, addBinding, switchBinding, setCreds, getCreds, removeBinding }

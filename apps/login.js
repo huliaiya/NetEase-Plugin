@@ -119,13 +119,15 @@ export class NetEaseLogin extends plugin {
           game: role.game,
           appKey: role.appKey,
           server: role.server,
-          serverName: role.serverName
+          serverName: role.serverName,
+          reportToken: role.reportToken || '',
+          dts: role.dts || ''
         })
         bound++
       }
 
       const roleLines = (cred.roles || []).map(r => `· ${r.game} ${r.nick || r.roleId}`).join('\n')
-      await this.reply(`扫码登录成功！已自动绑定 ${bound} 个游戏角色：\n${roleLines || '（没拉到角色，可手动 #绑定网易 <角色ID>）'}\n直接发 #网易战绩 查询。`)
+      await this.reply(`扫码登录成功！已自动绑定 ${bound} 个游戏角色：\n${roleLines || '（没拉到角色，可手动 #绑定网易 <角色ID>）'}\n直接发 #蛋仔战绩 查询。`)
       return true
     } catch (err) {
       if (err?.code === 409) return false // 还没真正确认，交给轮询继续等

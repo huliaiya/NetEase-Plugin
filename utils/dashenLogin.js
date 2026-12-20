@@ -128,8 +128,25 @@ class DashenLogin {
       throw new Error(`换战绩 token 失败: code=${repJson.code} ${repJson.errmsg || ''}`)
     }
 
-    // 5. 趁登录态新鲜，拉账号绑定的所有游戏角色
+    // 5. 趁登录态新鲜，拉账号绑定的所有游戏角色，并为每个角色换专属 token
     const roles = await this.fetchRoles(jar, uid)
+    for (const role of roles) {
+      try {
+        const roleToken = await this.signedPost('/v1/web/game/report/getReportToken', {
+          appKey: role.appKey || 'u5',
+          roleId: role.roleId,
+          server: role.server || '1',
+          source: 1,
+          type: 'weekly'
+        }, jar, { uid })
+        if (roleToken.code === 200 && roleToken.result?.token) {
+          role.reportToken = roleToken.result.token
+          role.dts = roleToken.result.day
+        }
+      } catch (err) {
+        globalThis.logger?.warn?.(`[网易扫码] 角色 ${role.game} 换 token 失败：${err?.message || err}`)
+      }
+    }
 
     return {
       glToken: repJson.result.token,

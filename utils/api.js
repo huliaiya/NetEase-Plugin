@@ -41,7 +41,13 @@ async function getReportToken (binding, type = 'weekly') {
   if (hit && Date.now() - hit.at < REPORT_TOKEN_TTL) return hit.data
 
   const c = cfg()
-  // 优先用当前用户自己扫码存的凭据（按 QQ 隔离，各用各的）
+  // 优先用当前角色专属 token（扫码时按角色换的，最准）
+  if (binding?.reportToken && binding?.dts) {
+    const data = { token: binding.reportToken, dts: binding.dts }
+    cache.set(key, { at: Date.now(), data })
+    return data
+  }
+  // 回落用户级凭据
   const own = binding?._creds
   if (own?.reportToken && own?.dts) {
     const data = { token: own.reportToken, dts: own.dts }

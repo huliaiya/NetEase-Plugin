@@ -3,13 +3,15 @@ import authStore from '../utils/authStore.js'
 import render from '../utils/render.js'
 
 function current (e) {
-  const b = authStore.getBinding(e.user_id)
-  if (!b) throw new Error('你还没绑定游戏角色，发 #绑定网易 <roleId> 先绑定。')
+  // 战绩查询固定用蛋仔派对角色（appKey=u5），找不到才回落当前角色
+  const b = authStore.findByGame(e.user_id, 'u5')
+  if (!b) throw new Error('你还没绑定蛋仔派对角色，发 #网易登录 扫码后会自动绑定。')
+  if (b.appKey && b.appKey !== 'u5') throw new Error('当前角色不是蛋仔派对，请发 #网易登录 重新扫码绑定。')
   return b
 }
 
 function roleView (d) {
-  const rows = [
+  return [
     ['角色', d.role_name || '-'],
     ['赛季', d.season_name || '-'],
     ['势力值', d.season_trend_degree ?? '-'],
@@ -18,7 +20,6 @@ function roleView (d) {
     ['夺冠次数', d.champion_num ?? '-'],
     ['终局次数', d.endgame_num ?? '-']
   ]
-  return rows
 }
 
 function friendView (d) {
@@ -44,15 +45,14 @@ function weekView (raw) {
 export class NetEaseStats extends plugin {
   constructor () {
     super({
-      name: '网易_战绩',
-      dsc: '网易游戏战绩查询',
+      name: '蛋仔_战绩',
+      dsc: '蛋仔派对战绩查询',
       event: 'message',
       priority: 110,
       rule: [
-        { reg: '^#网易战绩$', fnc: 'season' },
-        { reg: '^#网易赛季$', fnc: 'season' },
-        { reg: '^#网易周报$', fnc: 'weekly' },
-        { reg: '^#网易好友$', fnc: 'friends' }
+        { reg: '^#蛋仔战绩$', fnc: 'season' },
+        { reg: '^#蛋仔周报$', fnc: 'weekly' },
+        { reg: '^#蛋仔好友$', fnc: 'friends' }
       ]
     })
   }
@@ -70,7 +70,7 @@ export class NetEaseStats extends plugin {
     }
   }
 
-  season (e) { return this.query(e, 'role', '网易游戏赛季战绩', roleView) }
-  weekly (e) { return this.query(e, 'week', '网易游戏周报', weekView) }
-  friends (e) { return this.query(e, 'friend', '网易游戏好友', friendView) }
+  season (e) { return this.query(e, 'role', '蛋仔派对赛季战绩', roleView) }
+  weekly (e) { return this.query(e, 'week', '蛋仔派对周报', weekView) }
+  friends (e) { return this.query(e, 'friend', '蛋仔派对好友', friendView) }
 }

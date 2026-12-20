@@ -56,6 +56,7 @@ async function getReportToken (binding, type = 'weekly') {
       cache.set(key, { at: Date.now(), data })
       return data
     }
+    globalThis.logger?.warn?.(`[蛋仔战绩] getReportToken 返回 code=${json?.code} ${json?.errmsg || ''}，改用本地凭据`)
   } catch (err) {
     globalThis.logger?.warn?.(`[蛋仔战绩] 签名服务 getReportToken 失败：${err?.message || err}`)
   }
@@ -88,7 +89,8 @@ async function currentSeason () {
   try {
     const res = await fetch(`${GOD_BASE}/v1/app/gameData/game-season-time/getByAppKey`, {
       method: 'POST', headers: glHeaders(),
-      body: JSON.stringify({ appKey: 'u5' })
+      body: JSON.stringify({ appKey: 'u5' }),
+      signal: AbortSignal.timeout(15000)
     })
     const json = JSON.parse(await res.text())
     const list = json.result || []
@@ -121,7 +123,7 @@ async function callTemplate (name, binding, ctx) {
   const url = fill(tpl.url, ctx) + '?' + new URLSearchParams(params).toString()
   const headers = {}
   for (const [k, v] of Object.entries(tpl.headers || {})) headers[k] = fill(v, ctx)
-  const res = await fetch(url, { method: tpl.method || 'GET', headers })
+  const res = await fetch(url, { method: tpl.method || 'GET', headers, signal: AbortSignal.timeout(15000) })
   const text = await res.text()
   try { return JSON.parse(text) } catch { throw new Error(`接口 ${name} 非 JSON: ${text.slice(0, 160)}`) }
 }
@@ -141,7 +143,7 @@ export async function call (name, binding, opts = {}) {
   }
 
   const rep = await getReportToken(binding, 'weekly')
-  const seasonId = cfg().seasonId || await currentSeasonId()
+  const seasonId = await currentSeasonId()
   const ctx = {
     token: rep.token,
     dts: rep.dts,
@@ -167,7 +169,8 @@ export async function call (name, binding, opts = {}) {
       game: ctx.game, season_id: ctx.season_id
     }).toString()}`
     const res = await fetch(url, {
-      headers: { 'user-agent': ctx['user-agent'] || 'Mozilla/5.0', origin: 'https://ds.163.com', referer: 'https://ds.163.com/' }
+      headers: { 'user-agent': ctx['user-agent'] || 'Mozilla/5.0', origin: 'https://ds.163.com', referer: 'https://ds.163.com/' },
+      signal: AbortSignal.timeout(15000)
     })
     const text = await res.text()
     if (!res.ok) throw new Error(`${name} HTTP ${res.status}: ${text.slice(0, 160)}`)

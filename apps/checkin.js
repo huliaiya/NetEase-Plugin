@@ -73,17 +73,20 @@ function dayKey () {
   return `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`
 }
 
+function signInParts (r) {
+  const parts = []
+  if (r.changeExp != null) parts.push(`经验 +${r.changeExp}`)
+  if (r.completeCount != null) parts.push(`累计签到 ${r.completeCount} 次`)
+  if (r.ranking != null) parts.push(`排名 ${r.ranking}`)
+  return parts
+}
+
 async function autoSignOne (target) {
   try {
     const json = await appPost(SIGNIN_URL, { squareId: target.squareId }, { squareId: target.squareId })
     let out
     if (json.code === 200) {
-      const r = json.result || {}
-      const parts = []
-      if (r.changeExp != null) parts.push(`经验 +${r.changeExp}`)
-      if (r.completeCount != null) parts.push(`累计签到 ${r.completeCount} 次`)
-      if (r.ranking != null) parts.push(`排名 ${r.ranking}`)
-      out = { name: target.name, ok: true, detail: parts.join(' · ') || '签到成功' }
+      out = { name: target.name, ok: true, detail: signInParts(json.result || {}).join(' · ') || '签到成功' }
     } else if (json.code === 40951) {
       out = { name: target.name, ok: true, detail: '今天已经签到过了' }
     } else {
@@ -147,16 +150,23 @@ async function autoCheckinTick () {
     state.result = autoResultText(results)
     writeAutoState(state)
     await notifyAutoCheckin(results)
+  } else if (state.lastFailDate !== dayKey()) {
+    // 全部失败：每天只发一次失败通知，避免每分钟重试时刷屏
+    state.lastFailDate = dayKey()
+    writeAutoState(state)
+    await notifyAutoCheckin(results)
   }
   globalThis.logger?.mark?.(`[网易自动签到] ${autoResultText(results)}`)
 }
 
 function ensureAutoCheckinTimer () {
-  if (globalThis.__gokAutoCheckinTimer) return
+  // 热重载后要换成新代码里的闭包，所以先清掉旧定时器再建
+  if (globalThis.__gokAutoCheckinTimer) clearInterval(globalThis.__gokAutoCheckinTimer)
+  if (globalThis.__gokAutoCheckinBootTimer) clearTimeout(globalThis.__gokAutoCheckinBootTimer)
   globalThis.__gokAutoCheckinTimer = setInterval(() => {
     autoCheckinTick().catch(err => globalThis.logger?.warn?.(`[网易自动签到] ${err?.message || err}`))
   }, 60 * 1000)
-  setTimeout(() => { autoCheckinTick().catch(() => {}) }, 15000)
+  globalThis.__gokAutoCheckinBootTimer = setTimeout(() => { autoCheckinTick().catch(() => {}) }, 15000)
 }
 
 function fmtUptime (s) {
@@ -191,11 +201,7 @@ export class NetEaseCheckin extends plugin {
       const json = await appPost(SIGNIN_URL, { squareId: target.squareId }, { squareId: target.squareId })
       let msg
       if (json.code === 200) {
-        const r = json.result || {}
-        const extra = []
-        if (r.completeCount != null) extra.push(`累计签到 ${r.completeCount} 次`)
-        if (r.changeExp != null) extra.push(`经验 +${r.changeExp}`)
-        if (r.ranking != null) extra.push(`排名 ${r.ranking}`)
+        const extra = signInParts(json.result || {})
         msg = `${target.name} 签到成功${extra.length ? `（${extra.join('，')}）` : ''}`
       } else if (json.code === 40951) {
         msg = `${target.name} 今天已经签到过了。`

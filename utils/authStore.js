@@ -32,10 +32,6 @@ export function getBinding (qq, index) {
   return { ...b, _owner: String(qq), _creds: entry?.creds || null }
 }
 
-export function currentIndex (qq) {
-  return all()[String(qq)]?.current ?? 0
-}
-
 /** 角色所属游戏的键（appKey），老数据没 appKey 时从 game 名推 */
 export function bindingGameKey (b) {
   const k = String(b?.appKey || '').toLowerCase()
@@ -58,22 +54,28 @@ export function currentIndexOf (qq, appKey) {
   return entry?.current ?? 0
 }
 
-export function addBinding (qq, binding) {
+export function addBindings (qq, bindings) {
   const data = all()
   const key = String(qq)
   if (!data[key]) data[key] = { list: [], current: 0 }
   const list = data[key].list
-  const exist = list.findIndex(b => String(b.roleId) === String(binding.roleId) && String(b.uid) === String(binding.uid))
-  if (exist >= 0) list[exist] = { ...list[exist], ...binding }
-  else list.push(binding)
-  data[key].current = list.length - 1
-  const gk = bindingGameKey(list[data[key].current])
-  if (gk) {
-    data[key].currents = data[key].currents || {}
-    data[key].currents[gk] = data[key].current
+  for (const binding of (bindings || [])) {
+    const exist = list.findIndex(b => String(b.roleId) === String(binding.roleId) && String(b.uid) === String(binding.uid))
+    if (exist >= 0) list[exist] = { ...list[exist], ...binding }
+    else list.push(binding)
+    data[key].current = list.length - 1
+    const gk = bindingGameKey(list[data[key].current])
+    if (gk) {
+      data[key].currents = data[key].currents || {}
+      data[key].currents[gk] = data[key].current
+    }
   }
   save(data)
   return list.length
+}
+
+export function addBinding (qq, binding) {
+  return addBindings(qq, [binding])
 }
 
 export function switchBinding (qq, index) {
@@ -121,18 +123,6 @@ export function takePendingNotice (qq) {
   return text || null
 }
 
-/** 按游戏 appKey / 名称找绑定角色，找不到回落当前角色 */
-export function findByGame (qq, appKey) {
-  const entry = all()[String(qq)]
-  const list = entry?.list || []
-  const match = b => String(b.appKey || '').toLowerCase() === String(appKey).toLowerCase() ||
-    String(b.game || '').includes('蛋仔')
-  const cur = list[entry?.current ?? 0]
-  const hit = (cur && match(cur)) ? cur : list.find(match)
-  if (hit) return { ...hit, _owner: String(qq), _creds: entry?.creds || null }
-  return getBinding(qq)
-}
-
 /** 彻底退出登录：清掉该用户的凭据、绑定角色与待补推通知 */
 export function clearUser (qq) {
   const data = all()
@@ -166,4 +156,4 @@ export function removeBinding (qq, index) {
   return true
 }
 
-export default { listBindings, getBinding, findByGame, currentIndex, currentIndexOf, bindingGameKey, addBinding, switchBinding, setCreds, getCreds, setPendingNotice, takePendingNotice, removeBinding, clearUser }
+export default { listBindings, getBinding, currentIndexOf, bindingGameKey, addBinding, addBindings, switchBinding, setCreds, getCreds, setPendingNotice, takePendingNotice, removeBinding, clearUser }

@@ -1,5 +1,5 @@
 import Config from '#components/Config.js'
-import { appPost } from './appApi.js'
+import { appPost, signerSession } from './appApi.js'
 
 const GOD = 'https://god.gameyw.netease.com'
 const GODACT = 'https://god-act.gameyw.netease.com'
@@ -33,7 +33,8 @@ async function postJson (url, body) {
   const res = await fetch(url, {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'user-agent': UA, origin: 'https://act.ds.163.com', referer: 'https://act.ds.163.com/' },
-    body: JSON.stringify(body)
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(15000)
   })
   return res.json()
 }
@@ -43,7 +44,7 @@ const WEEK = ['周日', '周一', '周二', '周三', '周四', '周五', '周�
 let wingCfgCache = null
 async function getWingConfig () {
   if (wingCfgCache && Date.now() - wingCfgCache.at < 24 * 3600 * 1000) return wingCfgCache.list
-  const res = await fetch('https://s.166.net/config/ds_yy_02/ma75_wing_wings.json')
+  const res = await fetch('https://s.166.net/config/ds_yy_02/ma75_wing_wings.json', { signal: AbortSignal.timeout(15000) })
   const list = await res.json()
   wingCfgCache = { at: Date.now(), list: Array.isArray(list) ? list : [] }
   return wingCfgCache.list
@@ -84,7 +85,8 @@ export async function fetchSkyDiary (binding, creds) {
   // 3. 已点亮的勋章（content 列表）
   let got = []
   try {
-    const uid = creds?.glUid || ''
+    const sess = await signerSession()
+    const uid = sess?.uid || creds?.glUid || ''
     const mres = await postJson(`${GODACT}/v1/act/module/task/game/getMyMedals`, { actId: ACT_ID, uid })
     if (Array.isArray(mres?.result)) got = mres.result
   } catch {}

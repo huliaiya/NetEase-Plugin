@@ -1,5 +1,7 @@
 import crypto from 'node:crypto'
 
+const jf = (url, opts = {}) => fetch(url, { ...opts, signal: AbortSignal.timeout(15000) })
+
 const QR_BASE = 'https://q.reg.163.com/qrcode'
 const INF_BASE = 'https://inf.ds.163.com'
 const PRODUCT = 'godlike_web'
@@ -45,7 +47,7 @@ function absorbCookies (jar, cookies, meta) {
  */
 class DashenLogin {
   async createQrcode () {
-    const res = await fetch(`${QR_BASE}/getqrcodeid/?product=${PRODUCT}`, { headers: { referer: 'https://ds.163.com/', 'user-agent': UA } })
+    const res = await jf(`${QR_BASE}/getqrcodeid/?product=${PRODUCT}`, { headers: { referer: 'https://ds.163.com/', 'user-agent': UA } })
     const json = parseLoose(await res.text())
     const uuid = json?.l?.i
     if (!uuid) throw new Error(`获取二维码失败: ${JSON.stringify(json).slice(0, 160)}`)
@@ -57,14 +59,14 @@ class DashenLogin {
   }
 
   async qrcodeImage (uuid, size = 200) {
-    const res = await fetch(this.qrUrl(uuid, size), { headers: { referer: 'https://ds.163.com/', 'user-agent': UA } })
+    const res = await jf(this.qrUrl(uuid, size), { headers: { referer: 'https://ds.163.com/', 'user-agent': UA } })
     if (!res.ok) throw new Error(`二维码图片 HTTP ${res.status}`)
     return Buffer.from(await res.arrayBuffer())
   }
 
   /** 轮询扫码状态：waiting / confirmed / expired */
   async poll (uuid) {
-    const res = await fetch(`${QR_BASE}/qrcodeauthstatus?product=${PRODUCT}&uuid=${uuid}`, { headers: { referer: 'https://ds.163.com/', 'user-agent': UA } })
+    const res = await jf(`${QR_BASE}/qrcodeauthstatus?product=${PRODUCT}&uuid=${uuid}`, { headers: { referer: 'https://ds.163.com/', 'user-agent': UA } })
     const json = parseLoose(await res.text())
     const code = String(json.retCode)
     if (code === '408') return 'waiting'   // 未扫
@@ -79,7 +81,7 @@ class DashenLogin {
     const bodyStr = JSON.stringify(body)
     const xsrf = jar['GL-XSRF-TOKEN'] || ''
     const checksum = crypto.createHash('sha1').update(bodyStr + xsrf).digest('hex')
-    const res = await fetch(`${INF_BASE}${path}`, {
+    const res = await jf(`${INF_BASE}${path}`, {
       method: 'POST',
       headers: {
         'user-agent': UA,
@@ -109,7 +111,7 @@ class DashenLogin {
     const common = { referer: 'https://ds.163.com/', 'user-agent': UA }
 
     // 1. 授权确认（newQrCode=1 不能少，否则 Cookie 全空）
-    const auth = await fetch(`${QR_BASE}/qrcodeauth?product=${PRODUCT}&uuid=${uuid}&newQrCode=1`, { headers: common })
+    const auth = await jf(`${QR_BASE}/qrcodeauth?product=${PRODUCT}&uuid=${uuid}&newQrCode=1`, { headers: common })
     const authJson = parseLoose(await auth.text())
     if (String(authJson.retCode) === '409') {
       // 已扫但还没在 App 里点确认，属中间态，让轮询继续等
@@ -120,11 +122,11 @@ class DashenLogin {
     if (String(authJson.retCode) !== '200') throw new Error(`扫码授权失败: ${JSON.stringify(authJson).slice(0, 160)}`)
 
     // 2. 换登录 Cookie
-    const sc = await fetch(`${QR_BASE}/qrcodeSetCookie?product=${PRODUCT}&uuid=${uuid}&url=${encodeURIComponent('https://ds.163.com')}&url2=${encodeURIComponent('https://ds.163.com')}`, { headers: common })
+    const sc = await jf(`${QR_BASE}/qrcodeSetCookie?product=${PRODUCT}&uuid=${uuid}&url=${encodeURIComponent('https://ds.163.com')}&url2=${encodeURIComponent('https://ds.163.com')}`, { headers: common })
     absorbCookies(jar, sc.headers.getSetCookie?.() || [], meta)
 
     // 3. web 登录，拿 uid
-    const login = await fetch(`${INF_BASE}/v1/web/base/login`, {
+    const login = await jf(`${INF_BASE}/v1/web/base/login`, {
       method: 'POST',
       headers: { ...common, 'content-type': 'application/json', origin: 'https://ds.163.com', cookie: cookieHeader(jar) },
       body: '{}'
@@ -194,8 +196,8 @@ class DashenLogin {
   async setCookie (uuid) {
     const jar = {}
     const common = { referer: 'https://ds.163.com/', 'user-agent': UA }
-    await fetch(`${QR_BASE}/qrcodeauth?product=${PRODUCT}&uuid=${uuid}&newQrCode=1`, { headers: common })
-    const sc = await fetch(`${QR_BASE}/qrcodeSetCookie?product=${PRODUCT}&uuid=${uuid}&url=${encodeURIComponent('https://ds.163.com')}&url2=${encodeURIComponent('https://ds.163.com')}`, { headers: common })
+    await jf(`${QR_BASE}/qrcodeauth?product=${PRODUCT}&uuid=${uuid}&newQrCode=1`, { headers: common })
+    const sc = await jf(`${QR_BASE}/qrcodeSetCookie?product=${PRODUCT}&uuid=${uuid}&url=${encodeURIComponent('https://ds.163.com')}&url2=${encodeURIComponent('https://ds.163.com')}`, { headers: common })
     absorbCookies(jar, sc.headers.getSetCookie?.() || [])
     return { status: sc.status, cookies: Object.entries(jar).map(([k, v]) => `${k}=${v}`) }
   }

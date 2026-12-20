@@ -5,15 +5,13 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "check": "node --check index.js && node --check apps/bind.js && node --check apps/stats.js && node --check apps/help.js"
+    "check": "node --check index.js && node --check guoba.support.js && for f in apps/*.js utils/*.js components/*.js; do node --check $f || exit 1; done"
   },
   "dependencies": {
     "yaml": "^2.2.2"
   },
   "imports": {
     "#components": "./components/index.js",
-    "#components/*": "./components/*",
-    "#utils": "./utils/index.js",
-    "#utils/*": "./utils/*"
+    "#components/*": "./components/*"
   }
 }

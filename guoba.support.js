@@ -131,7 +131,7 @@ export function supportGuoba () {
         {
           field: 'config.skyToken',
           label: '光·遇王国日记 token',
-          bottomHelpMessage: '大神 App 抓包 /v1/app/gameData/ma75/getToken 的返回值；过期需重新抓包更新。也可发 #网易设置 skytoken <token>。',
+          bottomHelpMessage: '王国日记 token 已按角色通过签名服务自动获取，无需手填；此项仅作签名服务不可用时的兜底。也可发 #网易设置 skytoken <token>。',
           component: 'InputPassword'
         },
 

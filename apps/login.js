@@ -143,10 +143,10 @@ export class NetEaseLogin extends plugin {
         expiresAt: cred.cookieExpiresAt || 0
       })
 
-      // 自动绑定账号下所有游戏角色
-      let bound = 0
-      for (const role of (cred.roles || [])) {
-        authStore.addBinding(qq, {
+      // 自动绑定账号下所有游戏角色（批量一次写盘）
+      const bound = (cred.roles || []).length
+      if (bound) {
+        authStore.addBindings(qq, cred.roles.map(role => ({
           roleId: role.roleId,
           uid: '',
           nickname: role.nick || role.game,
@@ -157,8 +157,7 @@ export class NetEaseLogin extends plugin {
           serverName: role.serverName,
           reportToken: role.reportToken || '',
           dts: role.dts || ''
-        })
-        bound++
+        })))
       }
 
       const roleLines = (cred.roles || []).map(r => `· ${r.game} ${r.nick || r.roleId}`).join('\n')

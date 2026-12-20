@@ -162,7 +162,7 @@ export class NetEaseLogin extends plugin {
       }
 
       const roleLines = (cred.roles || []).map(r => `· ${r.game} ${r.nick || r.roleId}`).join('\n')
-      const successMsg = `扫码登录成功！已自动绑定 ${bound} 个游戏角色：\n${roleLines || '（没拉到角色，可手动 #绑定网易 <角色ID>）'}\n直接发 #蛋仔战绩 查询。`
+      const successMsg = `扫码登录成功！已自动绑定 ${bound} 个游戏角色：\n${roleLines || '（没拉到角色，可手动 #绑定网易 <角色ID>）'}\n发 #网易帮助 查看帮助。`
       globalThis.logger?.info?.(`[网易登录] qq=${qq} 登录成功，绑定 ${bound} 个角色`)
       // 先存待补推：官方机器人异步回复常超时，发不出时下次发指令再补推
       authStore.setPendingNotice(qq, successMsg)

@@ -54,24 +54,47 @@ export class NetEaseCheckin extends plugin {
   async signerStatus (e) {
     const base = signerBase()
     if (!base) return this.reply('未配置签名服务地址（锅巴面板 → 签名服务 → 签名服务地址）')
+    let s = null
+    let err = ''
     try {
       const res = await fetch(`${base}/status.json`, { signal: AbortSignal.timeout(8000) })
       if (!res.ok) throw new Error(`HTTP ${res.status}`)
-      const s = await res.json()
-      return this.reply([
-        '大神签名服务状态',
-        `状态：${s.running ? '运行中' : '已停止'}`,
-        `版本：v${s.version || '-'}`,
-        `地址：${base}`,
-        `运行时长：${fmtUptime(s.uptime)}`,
-        `今日已处理请求：${s.todayRequests ?? '-'}`,
-        `今日已签名：${s.todaySigned ?? '-'}`,
-        `累计已处理请求：${s.totalRequests ?? '-'}`,
-        `累计已签名：${s.totalSigned ?? '-'}`
-      ].join('\n'))
-    } catch (err) {
-      return this.reply(`签名服务不可用（${base}）：${err?.message || err}`)
+      s = await res.json()
+    } catch (e2) {
+      err = String(e2?.message || e2)
     }
+    const data = {
+      base,
+      running: !!s?.running,
+      version: s?.version || '-',
+      uptimeText: s ? fmtUptime(s.uptime) : '-',
+      todayRequests: s?.todayRequests ?? '-',
+      todaySigned: s?.todaySigned ?? '-',
+      totalRequests: s?.totalRequests ?? '-',
+      totalSigned: s?.totalSigned ?? '-',
+      serverTime: new Date(s?.serverTime || Date.now()).toLocaleString('zh-CN', { hour12: false }),
+      err: err ? `无法连接：${err}` : ''
+    }
+    if (e?.runtime?.render) {
+      try {
+        await e.runtime.render('NetEase-Plugin', 'signer/status', { ...data, imgType: 'png' })
+        return true
+      } catch (renderErr) {
+        globalThis.logger?.warn?.(`[签名服务状态] 渲染失败，回退文字：${renderErr?.message || renderErr}`)
+      }
+    }
+    if (err) return this.reply(`签名服务不可用（${base}）：${err}`)
+    return this.reply([
+      '大神签名服务状态',
+      `状态：${data.running ? '运行中' : '已停止'}`,
+      `版本：v${data.version}`,
+      `地址：${base}`,
+      `运行时长：${data.uptimeText}`,
+      `今日已处理请求：${data.todayRequests}`,
+      `今日已签名：${data.todaySigned}`,
+      `累计已处理请求：${data.totalRequests}`,
+      `累计已签名：${data.totalSigned}`
+    ].join('\n'))
   }
 
   checkinEgg (e) { return this.checkin(e, TARGETS.dz) }

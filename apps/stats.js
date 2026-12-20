@@ -114,7 +114,19 @@ export class NetEaseStats extends plugin {
     d: { ...d, party_review: (d?.party_review || []).slice(0, 6) },
     friends: (d?.friend_rank || []).slice(0, 6).map(fr => ({ ...fr, rankInfo: rank.friendRank(fr), medal: ["gold","silver","bronze"][Number(fr.index)-1] || "" })),
     seasonRank: rank.byLevel(d?.max_pvp_level),
-    trend: (d?.pvp_trend || []).map(pt => ({ ...pt, rankInfo: rank.byLevel(pt.value) })),
+    trend: (() => {
+      const arr = d?.pvp_trend || []
+      const mx = maxTrend(d)
+      const W = 700, H = 150, padX = 40, padY = 20
+      const n = arr.length || 1
+      const pts = arr.map((pt, i) => ({
+        ...pt,
+        rankInfo: rank.byLevel(pt.value),
+        x: padX + i * (W - 2 * padX) / Math.max(1, n - 1),
+        y: padY + (H - 2 * padY) * (1 - (Number(pt.value) || 0) / mx)
+      }))
+      return { points: pts, line: pts.map(p => `${p.x},${p.y}`).join(' '), W, H }
+    })(),
     maxTrend: maxTrend(d)
   })) }
   // 周报和好友的数据都来自 role/detail（role 接口），week/friend 接口无有效数据

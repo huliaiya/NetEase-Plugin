@@ -88,7 +88,6 @@ export class NetEaseCheckin extends plugin {
       '大神签名服务状态',
       `状态：${data.running ? '运行中' : '已停止'}`,
       `版本：v${data.version}`,
-      `地址：${base}`,
       `运行时长：${data.uptimeText}`,
       `今日已处理请求：${data.todayRequests}`,
       `今日已签名：${data.todaySigned}`,

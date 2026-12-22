@@ -56,6 +56,7 @@ export class NetEaseLogin extends plugin {
       event: 'message',
       priority: 90,
       rule: [
+        { reg: '^#网易全局登录$', fnc: 'startGlobal', permission: 'master' },
         { reg: '^#网易登录$', fnc: 'start' },
         { reg: '^#网易登录状态$', fnc: 'status' },
         { reg: '^#网易(退出|登出|注销)(登录)?$', fnc: 'logout' }
@@ -63,18 +64,23 @@ export class NetEaseLogin extends plugin {
     })
   }
 
-  async start (e) {
+  start (e) { return this.beginLogin(e, false) }
+  startGlobal (e) { return this.beginLogin(e, true) }
+
+  async beginLogin (e, global) {
     const qq = String(e.user_id)
     try {
       const { uuid, qrUrl } = await dashenLogin.createQrcode()
       clearSession(qq)
-      sessions.set(qq, { uuid, startedAt: Date.now(), e })
+      sessions.set(qq, { uuid, startedAt: Date.now(), e, global })
 
       // 二维码存文件，用 segment.image 发送（比直接发 Buffer 兼容）
       const img = await dashenLogin.qrcodeImage(uuid)
       fs.mkdirSync(PluginData, { recursive: true })
       fs.writeFileSync(QR_FILE, img)
-      await this.reply('扫码登录：用大神 App 扫下面的二维码并点确认。\n我会自动检测登录，不用再发指令。\n' + SIGNER_GROUP_HINT)
+      await this.reply((global
+        ? '全局扫码登录：用大神 App 扫下面的二维码并点确认。\n登录后插件全局凭据改用这个账号，其他人 #网易登录 仍只作为各自账号凭据。\n'
+        : '扫码登录：用大神 App 扫下面的二维码并点确认。\n我会自动检测登录，不用再发指令。\n') + SIGNER_GROUP_HINT)
       // 先发图片；只有真发不出去才发链接兜底
       let imageSent = false
       try {
@@ -113,13 +119,13 @@ export class NetEaseLogin extends plugin {
         if (state === 'scanned') {
           if (!s.notified) { s.notified = true; await notify(qq, e, '已检测到扫码，请在 App 里点「确认登录」…') }
           // 用户可能已点确认但 status 滞后，试着完成登录（finish 内会二次校验）
-          const ok = await this.finishLogin(qq, e, s.uuid)
+          const ok = await this.finishLogin(qq, e, s.uuid, s.global)
           if (ok) { clearInterval(timer); timers.delete(qq) }
           return
         }
         if (state !== 'confirmed') return
         // 扫码确认，尝试完成登录；成功后 finishLogin 内部会清定时器
-        const ok = await this.finishLogin(qq, e, s.uuid)
+        const ok = await this.finishLogin(qq, e, s.uuid, s.global)
         if (ok) { clearInterval(timer); timers.delete(qq) }
       } catch (err) {
         if (err?.code === 409) return // 待确认，继续轮询
@@ -129,7 +135,7 @@ export class NetEaseLogin extends plugin {
     timers.set(qq, timer)
   }
 
-  async finishLogin (qq, e, uuid) {
+  async finishLogin (qq, e, uuid, global = false) {
     try {
       const cred = await dashenLogin.finish(uuid)
       sessions.delete(qq)
@@ -144,6 +150,20 @@ export class NetEaseLogin extends plugin {
         expiresAt: cred.cookieExpiresAt || 0
       })
 
+      // 全局登录：把凭据写进插件全局配置，作为插件默认登录凭证
+      if (global) {
+        const fields = {
+          reportToken: cred.reportToken,
+          dts: cred.dts,
+          glToken: cred.glToken,
+          glUid: cred.glUid,
+          cookie: cred.cookie,
+          loginAt: Date.now(),
+          expiresAt: cred.cookieExpiresAt || 0
+        }
+        for (const [k, v] of Object.entries(fields)) Config.modify('config', `dashen.${k}`, v)
+        globalThis.logger?.info?.(`[网易全局登录] qq=${qq} 已更新全局凭据 uid=${cred.glUid}`)
+      }
       // 自动绑定账号下所有游戏角色（批量一次写盘）
       const bound = (cred.roles || []).length
       if (bound) {
@@ -162,8 +182,10 @@ export class NetEaseLogin extends plugin {
       }
 
       const roleLines = (cred.roles || []).map(r => `· ${r.game} ${r.nick || r.roleId}`).join('\n')
-      const successMsg = `扫码登录成功！已自动绑定 ${bound} 个游戏角色：\n${roleLines || '（没拉到角色，可手动 #绑定网易 <角色ID>）'}\n发 #网易帮助 查看帮助。`
-      globalThis.logger?.info?.(`[网易登录] qq=${qq} 登录成功，绑定 ${bound} 个角色`)
+      const successMsg = global
+        ? `全局登录成功！已更新插件全局凭据，并绑定 ${bound} 个游戏角色：\n${roleLines || '（没拉到角色，可手动 #绑定网易 <角色ID>）'}\n其他人发 #网易登录 仍只作为各自账号凭据。`
+        : `扫码登录成功！已自动绑定 ${bound} 个游戏角色：\n${roleLines || '（没拉到角色，可手动 #绑定网易 <角色ID>）'}\n发 #网易帮助 查看帮助。`
+      globalThis.logger?.info?.(`[网易登录] qq=${qq} ${global ? '全局' : ''}登录成功，绑定 ${bound} 个角色`)
       // 先存待补推：官方机器人异步回复常超时，发不出时下次发指令再补推
       authStore.setPendingNotice(qq, successMsg)
       await notify(qq, e, successMsg)

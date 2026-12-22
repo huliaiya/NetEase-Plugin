@@ -40,6 +40,8 @@ const numberField = (field, label, extra = {}) => ({
 
 export function supportGuoba () {
   const accountCount = authStore.listAccounts().length
+  const dash = Config.get('config', 'dashen', {}) || {}
+  const globalLoginText = dash.glUid ? `全局登录：已设置（UID ${mask(dash.glUid)}）` : '全局登录：未设置（发 #网易全局登录 扫码设置）'
   return {
     pluginInfo: {
       name: '网易游戏插件',
@@ -189,6 +191,10 @@ export function supportGuoba () {
         },
 
         { component: 'SOFT_GROUP_BEGIN', label: '账号管理' },
+        {
+          component: 'Divider',
+          label: globalLoginText
+        },
         {
           field: 'bindings.accounts',
           label: `已登录账号（共 ${accountCount} 个）`,

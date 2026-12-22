@@ -1,4 +1,5 @@
 import authStore from '../utils/authStore.js'
+import Config from '#components/Config.js'
 import { appPost, signerSession } from '../utils/appApi.js'
 
 const USER_DETAIL_URL = 'https://god.gameyw.netease.com/v1/app/user/userDetail'
@@ -26,7 +27,8 @@ export class NetEaseProfile extends plugin {
     try {
       const m = String(e.msg || '').match(/^#大神主页(?:\s*(\S+))?/)
       const creds = authStore.getCreds(e.user_id) || {}
-      let uid = m?.[1] || ''
+      const globalCreds = Config.get('config', 'dashen', {}) || {}
+      let uid = m?.[1] || globalCreds.glUid || ''
       if (!uid) {
         const sess = await signerSession()
         uid = sess?.uid || creds.glUid || ''

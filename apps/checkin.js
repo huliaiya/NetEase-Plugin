@@ -190,6 +190,7 @@ async function notifyAutoCheckin (games) {
   }
   if (!msg) {
     const lines = [`每日自动签到（${dateText}）`]
+    lines.push(`今日签到 ${successCount} 个账号${view.length ? `（${view.map(g => `${g.game} ${g.okCount}`).join(' · ')}）` : ''}`)
     for (const g of view) {
       lines.push(`【${g.game}】`)
       for (const it of g.items) lines.push(it.ok ? `✓ ${it.name}：${it.detail}` : `✗ ${it.name}：${it.reason}`)

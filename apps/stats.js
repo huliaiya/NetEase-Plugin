@@ -31,7 +31,7 @@ function current (e) {
   const idx = authStore.currentIndexOf(qq, 'u5')
   const b = authStore.listBindings(qq)[idx]
   if (!b) throw new Error('你还没绑定蛋仔派对角色，发 #网易登录 扫码后会自动绑定。')
-  if (String(b.appKey || '').toLowerCase() !== 'u5') throw new Error('当前角色不是蛋仔派对，请发 #网易登录 重新扫码绑定。')
+  if (authStore.bindingGameKey(b) !== 'u5') throw new Error('当前角色不是蛋仔派对，请发 #网易登录 重新扫码绑定。')
   return authStore.getBinding(qq, idx)
 }
 

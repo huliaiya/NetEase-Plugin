@@ -5,7 +5,7 @@ function skyBinding (e) {
   const qq = String(e.user_id)
   const idx = authStore.currentIndexOf(qq, 'ma75')
   const b = authStore.listBindings(qq)[idx]
-  if (!b || String(b.appKey || '').toLowerCase() !== 'ma75') throw new Error('你还没绑定光·遇角色，发 #网易登录 扫码后会自动绑定。')
+  if (!b || authStore.bindingGameKey(b) !== 'ma75') throw new Error('你还没绑定光·遇角色，发 #网易登录 扫码后会自动绑定。')
   return authStore.getBinding(qq, idx)
 }
 

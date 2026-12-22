@@ -2,7 +2,8 @@ import dashenLogin from '../utils/dashenLogin.js'
 import Config from '#components/Config.js'
 import { PluginData } from '#components'
 import authStore from '../utils/authStore.js'
-import { SIGNER_GROUP_HINT } from '../utils/appSigner.js'
+import { SIGNER_GROUP_HINT, signerBase } from '../utils/appSigner.js'
+import { signerSession } from '../utils/appApi.js'
 import fs from 'node:fs'
 import path from 'node:path'
 
@@ -214,9 +215,17 @@ export class NetEaseLogin extends plugin {
     }
     const roles = list.map((b, i) => ({ name: b.nickname || b.roleId, game: b.game || '', current: authStore.currentIndexOf(qq, authStore.bindingGameKey(b)) === i }))
 
+    let signerText = '未配置签名服务地址'
+    if (signerBase()) {
+      const sess = await signerSession()
+      if (!sess) signerText = '不可用（连接失败）'
+      else if (sess.hasUrsToken) signerText = '已连接 · 有登录会话'
+      else signerText = '已连接 · 无登录会话'
+    }
+
     if (this.e?.runtime?.render) {
       try {
-        await this.e.runtime.render('NetEase-Plugin', 'login/status', { logged, loginText, expireText, expired, roleCount: list.length, games, roles, imgType: 'png' })
+        await this.e.runtime.render('NetEase-Plugin', 'login/status', { logged, loginText, expireText, expired, roleCount: list.length, games, roles, signerText, imgType: 'png' })
         return true
       } catch (err) {
         globalThis.logger?.warn?.(`[网易登录状态] 渲染失败，回退文字：${err?.message || err}`)
@@ -225,6 +234,7 @@ export class NetEaseLogin extends plugin {
     const lines = [`登录状态：${logged ? '已登录' : '未登录'}`]
     if (loginText) lines.push(`登录时间：${loginText}`)
     lines.push(`过期天数：${expireText}`)
+    lines.push(`签名服务会话：${signerText}`)
     lines.push(`已绑定角色：${list.length} 个${games ? `（${games}）` : ''}`)
     return this.reply(lines.join('\n'))
   }

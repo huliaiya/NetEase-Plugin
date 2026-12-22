@@ -55,6 +55,7 @@
     <div class="rows">
       {{ if loginText }}<div class="row"><span class="k">登录时间</span><span class="v">{{ loginText }}</span></div>{{ /if }}
       <div class="row"><span class="k">过期时间</span><span class="v{{ if expired }} expired{{ /if }}">{{ expireText }}</span></div>
+      <div class="row"><span class="k">签名服务会话</span><span class="v">{{ signerText }}</span></div>
       <div class="row"><span class="k">已绑定角色</span><span class="v">{{ roleCount }} 个{{ if games }}（{{ games }}）{{ /if }}</span></div>
     </div>
     <div class="roles">

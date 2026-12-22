@@ -26,10 +26,10 @@ export class NetEaseProfile extends plugin {
     try {
       const m = String(e.msg || '').match(/^#大神主页(?:\s*(\S+))?/)
       const creds = authStore.getCreds(e.user_id) || {}
-      let uid = m?.[1] || creds.glUid || ''
+      let uid = m?.[1] || ''
       if (!uid) {
         const sess = await signerSession()
-        uid = sess?.uid || ''
+        uid = sess?.uid || creds.glUid || ''
       }
       if (!uid) return this.reply('还没有大神账号信息，请先发 #网易登录 扫码。')
       const json = await appPost(USER_DETAIL_URL, { uid })

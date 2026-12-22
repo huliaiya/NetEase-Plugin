@@ -47,17 +47,10 @@ async function skyWelfareCheckin () {
 }
 
 /** 天天领福利：福利中心可领礼包（月累计每日启动 / 每月累计登录 / 角色绑定）一键领取 */
-async function welfareClaim (target, qq) {
+async function welfareClaimForBinding (target, b) {
   try {
-    const appKey = target.appKey
-    let b = null
-    if (qq) {
-      const idx = authStore.currentIndexOf(qq, appKey)
-      const cand = authStore.listBindings(qq)[idx]
-      if (cand && authStore.bindingGameKey(cand) === appKey) b = cand
-    }
-    if (!b) b = authStore.anyBindingForGame(appKey)
     if (!b) return { ok: false, reason: `还没有绑定${target.name}角色` }
+    const appKey = target.appKey
     const roleId = String(b.roleId)
     const server = String(b.server || (appKey === 'ma75' ? '8000' : '1'))
     const j = await appPost('https://god-welfare.gameyw.netease.com/v1/welfare/square/getAppInfo', { appKey, roleId, server })
@@ -84,6 +77,28 @@ async function welfareClaim (target, qq) {
   } catch (err) {
     return { ok: false, reason: err?.message || String(err) }
   }
+}
+
+async function welfareClaim (target, qq) {
+  const appKey = target.appKey
+  let b = null
+  if (qq) {
+    const idx = authStore.currentIndexOf(qq, appKey)
+    const cand = authStore.listBindings(qq)[idx]
+    if (cand && authStore.bindingGameKey(cand) === appKey) b = cand
+  }
+  if (!b) b = authStore.anyBindingForGame(appKey)
+  return welfareClaimForBinding(target, b)
+}
+
+/** 账号名打码：只露头尾 */
+function maskAccount (name) {
+  const s = String(name || '').trim()
+  if (!s) return '未绑定角色'
+  const chars = Array.from(s)
+  if (chars.length <= 1) return chars[0] + '*'
+  if (chars.length <= 4) return chars[0] + '***' + chars[chars.length - 1]
+  return chars.slice(0, 2).join('') + '***' + chars.slice(-2).join('')
 }
 
 function welfareClaimText (w) {
@@ -126,47 +141,59 @@ function signInParts (r) {
   return parts
 }
 
-async function autoSignOne (target) {
+async function autoSignGame (target) {
+  const bindings = authStore.allBindingsForGame(target.appKey)
+  const accounts = bindings.length ? bindings : [null]
+  const failed = (reason) => ({
+    game: target.name,
+    items: accounts.map(b => ({ name: maskAccount(b?.nickname || b?.roleId), ok: false, reason }))
+  })
   try {
     const json = await appPost(SIGNIN_URL, { squareId: target.squareId }, { squareId: target.squareId })
-    let out
-    if (json.code === 200) {
-      out = { name: target.name, ok: true, detail: signInParts(json.result || {}).join(' · ') || '签到成功' }
-    } else if (json.code === 40951) {
-      out = { name: target.name, ok: true, detail: '今天已经签到过了' }
-    } else {
-      return { name: target.name, ok: false, reason: json.errmsg || `code=${json.code}` }
+    let detail
+    if (json.code === 200) detail = signInParts(json.result || {}).join(' · ') || '签到成功'
+    else if (json.code === 40951) detail = '今天已经签到过了'
+    else return failed(json.errmsg || `code=${json.code}`)
+    if (target.welfare) detail += ` · ${welfareText(await skyWelfareCheckin())}`
+    const items = []
+    for (const b of accounts) {
+      const wf = await welfareClaimForBinding(target, b)
+      items.push({ name: maskAccount(b?.nickname || b?.roleId), ok: true, detail: `${detail} · ${welfareClaimText(wf)}` })
     }
-    if (target.welfare) out.detail += ` · ${welfareText(await skyWelfareCheckin())}`
-    out.detail += ` · ${welfareClaimText(await welfareClaim(target))}`
-    return out
+    return { game: target.name, items }
   } catch (err) {
-    return { name: target.name, ok: false, reason: err?.message || String(err) }
+    return failed(err?.message || String(err))
   }
 }
 
-function autoResultText (results) {
-  return results.map(r => r.ok ? `${r.name}: ${r.detail}` : `${r.name}: 失败 ${r.reason}`).join(' | ')
+function autoResultText (games) {
+  return games.map(g => `${g.game}: ${g.items.map(i => i.ok ? `${i.name} ${i.detail}` : `${i.name} 失败 ${i.reason}`).join('；')}`).join(' | ')
 }
 
-async function notifyAutoCheckin (results) {
+async function notifyAutoCheckin (games) {
   if (Config.get('config', 'autoCheckinNotify', true) === false) return
   const groupId = String(Config.get('config', 'autoCheckinNotifyGroup', '') || '').trim()
   if (!groupId) return
   const d = new Date()
   const dateText = `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`
-  const success = results.filter(r => r.ok).map(r => ({ name: r.name, detail: r.detail }))
-  const failed = results.filter(r => !r.ok).map(r => ({ name: r.name, reason: r.reason }))
+  const view = games.map(g => {
+    const okCount = g.items.filter(i => i.ok).length
+    return { game: g.game, okCount, failCount: g.items.length - okCount, items: g.items }
+  })
+  const successCount = view.reduce((n, g) => n + g.okCount, 0)
+  const failedCount = view.reduce((n, g) => n + g.failCount, 0)
   let msg = null
   try {
-    msg = await renderImage('checkin/auto', { dateText, success, failed })
+    msg = await renderImage('checkin/auto', { dateText, games: view, successCount, failedCount })
   } catch (err) {
     globalThis.logger?.warn?.(`[网易自动签到] 渲染失败，回退文字：${err?.message || err}`)
   }
   if (!msg) {
     const lines = [`每日自动签到（${dateText}）`]
-    success.forEach(s => lines.push(`✓ ${s.name}：${s.detail}`))
-    failed.forEach(f => lines.push(`✗ ${f.name}：${f.reason}`))
+    for (const g of view) {
+      lines.push(`【${g.game}】`)
+      for (const it of g.items) lines.push(it.ok ? `✓ ${it.name}：${it.detail}` : `✗ ${it.name}：${it.reason}`)
+    }
     msg = lines.join('\n')
   }
   try {
@@ -188,8 +215,8 @@ async function autoCheckinTick () {
   const sess = await signerSession()
   if (!sess || !sess.ok || !sess.hasUrsToken) return
   const results = []
-  for (const t of [TARGETS.dz, TARGETS.sky]) results.push(await autoSignOne(t))
-  const ok = results.some(r => r.ok)
+  for (const t of [TARGETS.dz, TARGETS.sky]) results.push(await autoSignGame(t))
+  const ok = results.some(g => g.items.some(i => i.ok))
   if (ok) {
     state.lastDate = dayKey()
     state.at = Date.now()
@@ -231,6 +258,7 @@ export class NetEaseCheckin extends plugin {
       event: 'message',
       priority: 110,
       rule: [
+        { reg: '^#网易签到$', fnc: 'checkinAll' },
         { reg: '^#蛋仔签到$', fnc: 'checkinEgg' },
         { reg: '^#光遇签到$', fnc: 'checkinSky' },
         { reg: '^#(?:网易)?签名(?:服务器?)?状态$', fnc: 'signerStatus' }
@@ -239,11 +267,8 @@ export class NetEaseCheckin extends plugin {
     ensureAutoCheckinTimer()
   }
 
-  async checkin (e, target) {
+  async checkinOneText (e, target) {
     try {
-      if (!signerBase()) return this.reply(SIGNER_MISSING_TEXT)
-      const sess = await signerSession()
-      if (!sess || !sess.ok || !sess.hasUrsToken) return this.reply('签名服务里还没有大神账号会话。\n' + SIGNER_GROUP_HINT)
       const json = await appPost(SIGNIN_URL, { squareId: target.squareId }, { squareId: target.squareId })
       let msg
       if (json.code === 200) {
@@ -256,12 +281,24 @@ export class NetEaseCheckin extends plugin {
       }
       if (target.welfare) msg += `\n${welfareText(await skyWelfareCheckin())}`
       msg += `\n${welfareClaimText(await welfareClaim(target, e.user_id))}`
-      return this.reply(msg)
+      return msg
     } catch (err) {
       const hint = /签名/.test(err?.message || '') ? `\n${SIGNER_GROUP_HINT}` : ''
-      return this.reply(`${target.name} 签到失败：${err.message}${hint}`)
+      return `${target.name} 签到失败：${err.message}${hint}`
     }
   }
+
+  async checkinGames (e, targets) {
+    if (!signerBase()) return this.reply(SIGNER_MISSING_TEXT)
+    const sess = await signerSession()
+    if (!sess || !sess.ok || !sess.hasUrsToken) return this.reply('签名服务里还没有大神账号会话。\n' + SIGNER_GROUP_HINT)
+    const blocks = []
+    for (const target of targets) blocks.push(await this.checkinOneText(e, target))
+    return this.reply(blocks.join('\n\n'))
+  }
+
+  checkin (e, target) { return this.checkinGames(e, [target]) }
+  checkinAll (e) { return this.checkinGames(e, [TARGETS.dz, TARGETS.sky]) }
 
   async signerStatus (e) {
     const base = signerBase()

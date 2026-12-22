@@ -1,4 +1,5 @@
 import { Config } from '#components'
+import authStore from './utils/authStore.js'
 
 // 锅巴面板里要打码的敏感字段（用 InputPassword，且快照时返回掩码）
 const SECRET_FIELDS = ['cookie', 'reportToken', 'glToken', 'glUid', 'glDeviceId']
@@ -10,11 +11,23 @@ function mask (value) {
   return `${text.slice(0, 6)}...${text.slice(-4)}`
 }
 
+function accountRows () {
+  return authStore.listAccounts().map(u => {
+    const roles = (u.list || []).map(b => `${b.game || ''} ${b.nickname || b.roleId}`.trim()).join('；')
+    return {
+      orig: u.qq,
+      owner: u.qq,
+      roles: roles || '（无绑定角色）',
+      loginAt: u.creds?.loginAt ? new Date(u.creds.loginAt).toLocaleString('zh-CN', { hour12: false }) : '—'
+    }
+  })
+}
+
 function snapshot () {
   const cfg = Config.get('config') || {}
   const dashen = { ...(cfg.dashen || {}) }
   for (const key of SECRET_FIELDS) dashen[key] = mask(dashen[key])
-  return { config: { ...cfg, dashen, skyToken: mask(cfg.skyToken || '') }, dashen }
+  return { config: { ...cfg, dashen, skyToken: mask(cfg.skyToken || '') }, dashen, bindings: { accounts: accountRows() } }
 }
 
 const numberField = (field, label, extra = {}) => ({
@@ -26,6 +39,7 @@ const numberField = (field, label, extra = {}) => ({
 })
 
 export function supportGuoba () {
+  const accountCount = authStore.listAccounts().length
   return {
     pluginInfo: {
       name: '网易游戏插件',
@@ -174,6 +188,28 @@ export function supportGuoba () {
           componentProps: { single: true, placeholder: '选择通知群' }
         },
 
+        { component: 'SOFT_GROUP_BEGIN', label: '账号管理' },
+        {
+          field: 'bindings.accounts',
+          label: `已登录账号（共 ${accountCount} 个）`,
+          helpMessage: [
+            '修改「归属人 QQ」并保存：该账号的登录凭据和绑定角色转给新 QQ；目标 QQ 已有账号时合并角色。',
+            '删除整行并保存：清除该 QQ 的登录凭据与全部绑定角色（等同 #网易退出）。'
+          ],
+          component: 'GSubForm',
+          componentProps: {
+            multiple: true,
+            modalProps: { title: '已登录账号' },
+            style: 'margin-left: clamp(0px, calc((100vw - 768px) * 1000), 160px)',
+            schemas: [
+              { field: 'owner', label: '归属人 QQ', component: 'Input', required: true, componentProps: { placeholder: 'QQ 号' } },
+              { field: 'orig', label: '原归属人', component: 'Input', componentProps: { disabled: true } },
+              { field: 'roles', label: '绑定角色', component: 'Input', componentProps: { disabled: true } },
+              { field: 'loginAt', label: '登录时间', component: 'Input', componentProps: { disabled: true } }
+            ]
+          }
+        },
+
         { component: 'SOFT_GROUP_BEGIN', label: '高级' },
         {
           field: 'dashen.glVersion',
@@ -224,6 +260,8 @@ export function supportGuoba () {
             Config.modify('config', field, value)
           } else if (group === 'dashen') {
             Config.modify('config', `dashen.${field}`, value)
+          } else if (group === 'bindings' && field === 'accounts') {
+            authStore.applyAccountEdits(value)
           }
         }
         return Result?.ok?.({}, '已保存') ?? {}

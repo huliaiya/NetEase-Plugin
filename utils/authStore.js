@@ -157,6 +157,43 @@ export function takePendingNotice (qq) {
   return text || null
 }
 
+/** 锅巴账号管理：列出绑定表里的所有账号（QQ → 角色列表与凭据） */
+export function listAccounts () {
+  const data = all()
+  return Object.keys(data).map(qq => ({ qq, ...data[qq] }))
+}
+
+/** 锅巴账号管理：按编辑后的行更新绑定表。
+ *  rows 每行 { orig: 原归属人 QQ, owner: 新归属人 QQ }；
+ *  行缺失 = 删除该账号；owner 变化 = 凭据和角色转给新 QQ（目标已有账号时合并角色）。
+ */
+export function applyAccountEdits (rows) {
+  const data = all()
+  const list = (Array.isArray(rows) ? rows : [])
+    .map(r => ({ orig: String(r?.orig ?? '').trim(), owner: String(r?.owner ?? '').trim() }))
+    .filter(r => r.orig && data[r.orig])
+  const kept = new Set(list.map(r => r.orig))
+  const next = {}
+  for (const qq of Object.keys(data)) if (kept.has(qq)) next[qq] = data[qq]
+  for (const { orig, owner } of list) {
+    if (!owner || owner === orig || !next[orig]) continue
+    const src = next[orig]
+    const target = next[owner]
+    if (target) {
+      target.list = target.list || []
+      for (const b of src.list || []) {
+        if (!target.list.some(x => String(x.roleId) === String(b.roleId) && String(x.uid || '') === String(b.uid || ''))) target.list.push(b)
+      }
+      if (!target.creds && src.creds) target.creds = src.creds
+    } else {
+      next[owner] = src
+    }
+    delete next[orig]
+  }
+  save(next)
+  return next
+}
+
 /** 彻底退出登录：清掉该用户的凭据、绑定角色与待补推通知 */
 export function clearUser (qq) {
   const data = all()
@@ -190,4 +227,4 @@ export function removeBinding (qq, index) {
   return true
 }
 
-export default { listBindings, getBinding, currentIndexOf, bindingGameKey, anyBindingForGame, allBindingsForGame, addBinding, addBindings, switchBinding, setCreds, getCreds, setPendingNotice, takePendingNotice, removeBinding, clearUser }
+export default { listBindings, getBinding, currentIndexOf, bindingGameKey, anyBindingForGame, allBindingsForGame, listAccounts, applyAccountEdits, addBinding, addBindings, switchBinding, setCreds, getCreds, setPendingNotice, takePendingNotice, removeBinding, clearUser }

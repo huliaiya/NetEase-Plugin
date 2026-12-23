@@ -62,24 +62,113 @@ export function currentIndexOf (qq, appKey) {
   return entry?.current ?? 0
 }
 
+function sameRole (a, b) {
+  const ra = String(a?.roleId ?? '')
+  if (!ra || ra !== String(b?.roleId ?? '')) return false
+  const ka = bindingGameKey(a)
+  const kb = bindingGameKey(b)
+  return !ka || !kb ? true : ka === kb
+}
+
+function bindingTime (entry, b) {
+  return Number(b?.addedAt) || Number(entry?.creds?.loginAt) || 0
+}
+
+function refreshIndexes (entry) {
+  const list = entry?.list || []
+  if (!list.length) {
+    entry.current = 0
+    entry.currents = {}
+    return
+  }
+  if (!Number.isInteger(entry.current) || entry.current < 0 || entry.current >= list.length) entry.current = 0
+  const cur = entry.currents || {}
+  for (const gk of Object.keys(cur)) {
+    const i = cur[gk]
+    if (Number.isInteger(i) && list[i] && bindingGameKey(list[i]) === gk) continue
+    const ni = list.findIndex(b => bindingGameKey(b) === gk)
+    if (ni >= 0) cur[gk] = ni
+    else delete cur[gk]
+  }
+  entry.currents = cur
+}
+
+function dropRoleFromEntry (entry, pred) {
+  const list = entry?.list || []
+  if (!list.length) return 0
+  const cur = entry.currents || {}
+  const selected = {}
+  for (const gk of Object.keys(cur)) selected[gk] = list[cur[gk]]
+  const kept = list.filter(b => !pred(b))
+  if (kept.length === list.length) return 0
+  entry.list = kept
+  for (const gk of Object.keys(cur)) {
+    let i = kept.indexOf(selected[gk])
+    if (i < 0) i = kept.findIndex(b => bindingGameKey(b) === gk)
+    if (i >= 0) cur[gk] = i
+    else delete cur[gk]
+  }
+  entry.currents = cur
+  refreshIndexes(entry)
+  return list.length - kept.length
+}
+
 export function addBindings (qq, bindings) {
   const data = all()
   const key = String(qq)
   if (!data[key]) data[key] = { list: [], current: 0 }
-  const list = data[key].list
-  for (const binding of (bindings || [])) {
-    const exist = list.findIndex(b => String(b.roleId) === String(binding.roleId) && String(b.uid) === String(binding.uid))
-    if (exist >= 0) list[exist] = { ...list[exist], ...binding }
-    else list.push(binding)
-    data[key].current = list.length - 1
-    const gk = bindingGameKey(list[data[key].current])
+  const entry = data[key]
+  entry.list = entry.list || []
+  for (const raw of (bindings || [])) {
+    const binding = { ...raw, addedAt: Number(raw?.addedAt) || Date.now() }
+    // 同一游戏角色只归最后一次登录的账号：从其他用户名下摘掉旧绑定，列表空了连凭据一起清掉（需重新扫码）
+    for (const other of Object.keys(data)) {
+      if (other === key) continue
+      const o = data[other]
+      if (!o || !Array.isArray(o.list)) continue
+      const removed = dropRoleFromEntry(o, b => sameRole(b, binding))
+      if (removed && o.list.length === 0) delete data[other]
+    }
+    dropRoleFromEntry(entry, b => sameRole(b, binding))
+    const idx = entry.list.length
+    entry.list.push(binding)
+    entry.current = idx
+    const gk = bindingGameKey(binding)
     if (gk) {
-      data[key].currents = data[key].currents || {}
-      data[key].currents[gk] = data[key].current
+      entry.currents = entry.currents || {}
+      entry.currents[gk] = idx
     }
   }
   save(data)
-  return list.length
+  return entry.list.length
+}
+
+/** 清理历史重复绑定：同一游戏角色跨用户只保留最近登录的那个，空用户连凭据一起移除 */
+export function dedupeBindings () {
+  const data = all()
+  const best = new Map()
+  for (const qq of Object.keys(data)) {
+    const entry = data[qq]
+    for (const b of (entry?.list || [])) {
+      const rk = `${bindingGameKey(b)}|${String(b?.roleId ?? '')}`
+      if (!String(b?.roleId ?? '')) continue
+      const time = bindingTime(entry, b)
+      const prev = best.get(rk)
+      if (!prev || time >= prev.time) best.set(rk, { qq, time })
+    }
+  }
+  for (const qq of Object.keys(data)) {
+    const entry = data[qq]
+    if (!entry || !Array.isArray(entry.list)) continue
+    dropRoleFromEntry(entry, b => {
+      const rk = `${bindingGameKey(b)}|${String(b?.roleId ?? '')}`
+      const win = best.get(rk)
+      return win && win.qq !== qq
+    })
+    if (entry.list.length === 0) delete data[qq]
+  }
+  save(data)
+  return Object.keys(data).length
 }
 
 export function addBinding (qq, binding) {
@@ -88,28 +177,30 @@ export function addBinding (qq, binding) {
 
 /** 任意用户下某游戏的绑定（无 QQ 上下文时用，如自动签到） */
 export function anyBindingForGame (appKey) {
-  const data = all()
-  const key = String(appKey).toLowerCase()
-  for (const qq of Object.keys(data)) {
-    const list = data[qq]?.list || []
-    const i = list.findIndex(b => bindingGameKey(b) === key)
-    if (i >= 0) return { ...list[i], _owner: qq, _creds: data[qq]?.creds || null }
-  }
-  return null
+  return allBindingsForGame(appKey)[0] || null
 }
 
 /** 所有用户下某游戏的全部绑定（无 QQ 上下文时用，如自动签到按角色领福利） */
 export function allBindingsForGame (appKey) {
   const data = all()
   const key = String(appKey).toLowerCase()
-  const out = []
+  const picked = new Map()
   for (const qq of Object.keys(data)) {
-    const list = data[qq]?.list || []
-    list.forEach(b => {
-      if (bindingGameKey(b) === key) out.push({ ...b, _owner: qq, _creds: data[qq]?.creds || null })
-    })
+    const entry = data[qq]
+    for (const b of (entry?.list || [])) {
+      if (bindingGameKey(b) !== key) continue
+      const item = { ...b, _owner: qq, _creds: entry?.creds || null }
+      const rk = String(b?.roleId ?? '')
+      if (!rk) {
+        picked.set(`${rk}|${qq}|${picked.size}`, { item, time: -1 })
+        continue
+      }
+      const time = bindingTime(entry, b)
+      const prev = picked.get(rk)
+      if (!prev || time >= prev.time) picked.set(rk, { item, time })
+    }
   }
-  return out
+  return Array.from(picked.values()).map(x => x.item)
 }
 
 export function switchBinding (qq, index) {
@@ -227,4 +318,4 @@ export function removeBinding (qq, index) {
   return true
 }
 
-export default { listBindings, getBinding, currentIndexOf, bindingGameKey, anyBindingForGame, allBindingsForGame, listAccounts, applyAccountEdits, addBinding, addBindings, switchBinding, setCreds, getCreds, setPendingNotice, takePendingNotice, removeBinding, clearUser }
+export default { listBindings, getBinding, currentIndexOf, bindingGameKey, anyBindingForGame, allBindingsForGame, listAccounts, applyAccountEdits, addBinding, addBindings, dedupeBindings, switchBinding, setCreds, getCreds, setPendingNotice, takePendingNotice, removeBinding, clearUser }

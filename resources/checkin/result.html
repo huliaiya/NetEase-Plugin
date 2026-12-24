@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    width: 760px; padding: 40px;
+    font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+    color: #1b2540; position: relative;
+    transform: scale(2); transform-origin: 0 0;
+    background: linear-gradient(135deg, #e9f2ff 0%, #f3e8ff 52%, #dff7ff 100%);
+  }
+  .card {
+    background: rgba(255, 255, 255, .72);
+    border: 1px solid rgba(255, 255, 255, .9);
+    border-radius: 26px; padding: 30px 34px;
+    box-shadow: 0 18px 46px rgba(72, 94, 160, .16);
+  }
+  .head { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+  .title { font-size: 34px; font-weight: 800; letter-spacing: 2px; }
+  .game { margin-top: 16px; background: rgba(255, 255, 255, .85); border-radius: 18px; padding: 16px 20px; }
+  .game-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .game-name { font-size: 18px; font-weight: 800; }
+  .chip { margin-left: auto; font-size: 14px; font-weight: 700; border-radius: 999px; padding: 3px 14px; }
+  .chip.ok { background: #e3f7e9; color: #188f4b; }
+  .chip.fail { background: #fdecec; color: #c0392b; }
+  .item { font-size: 16px; line-height: 1.55; padding: 8px 0; border-bottom: 1px solid #eef1f8; word-break: break-all; white-space: pre-wrap; }
+  .item:last-child { border-bottom: none; }
+  .item.ok { color: #188f4b; }
+  .item.fail { color: #c0392b; }
+  .item.muted { color: #7a86a3; font-size: 14px; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="head"><div class="title">网易签到</div></div>
+    {{ each groups g }}
+    <div class="game">
+      <div class="game-head">
+        <span class="game-name">{{ g.game }}</span>
+        {{ if g.ok }}<span class="chip ok">成功</span>{{ else }}<span class="chip fail">失败</span>{{ /if }}
+      </div>
+      <div class="item {{ if g.ok }}ok{{ else }}fail{{ /if }}">{{ g.main }}</div>
+      {{ each g.extras line }}
+      <div class="item {{ line.tone }}">{{ line.text }}</div>
+      {{ /each }}
+    </div>
+    {{ /each }}
+  </div>
+</body>
+</html>

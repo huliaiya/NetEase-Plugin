@@ -1,6 +1,7 @@
 import authStore from '../utils/authStore.js'
 import Config from '#components/Config.js'
 import { appPost, signerSession } from '../utils/appApi.js'
+import { replyCard } from '../utils/card.js'
 
 const USER_DETAIL_URL = 'https://god.gameyw.netease.com/v1/app/user/userDetail'
 
@@ -33,10 +34,22 @@ export class NetEaseProfile extends plugin {
         const sess = await signerSession()
         uid = sess?.uid || creds.glUid || ''
       }
-      if (!uid) return this.reply('还没有大神账号信息，请先发 #网易登录 扫码。')
+      if (!uid) {
+        return replyCard(e, (msg) => this.reply(msg), {
+          title: '大神主页',
+          tone: 'warn',
+          tag: '大神主页',
+          lines: ['还没有大神账号信息，请先发 #网易登录 扫码。']
+        })
+      }
       const json = await appPost(USER_DETAIL_URL, { uid })
       if (json?.code !== 200 || !json.result?.user) {
-        return this.reply(`大神主页查询失败：${json?.errmsg || json?.code || '未知错误'}`)
+        return replyCard(e, (msg) => this.reply(msg), {
+          title: '查询失败',
+          tone: 'fail',
+          tag: '大神主页',
+          lines: [`大神主页查询失败：${json?.errmsg || json?.code || '未知错误'}`]
+        })
       }
       const { user, record = {}, appRoles = [] } = json.result
       const data = {
@@ -79,7 +92,12 @@ export class NetEaseProfile extends plugin {
       }
       return this.reply(lines.join('\n'))
     } catch (err) {
-      return this.reply(`大神主页查询失败：${err.message}`)
+      return replyCard(e, (msg) => this.reply(msg), {
+        title: '查询失败',
+        tone: 'fail',
+        tag: '大神主页',
+        lines: [`大神主页查询失败：${err.message}`]
+      })
     }
   }
 }

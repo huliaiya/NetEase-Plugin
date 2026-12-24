@@ -9,6 +9,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { PluginData } from '#components'
 import Config from '#components/Config.js'
+import { replyCard } from '../utils/card.js'
 // 官方派对类型表（对应 c-match__row--single/double/team 三种背景）
 const REVIEW_TYPES = {
   1011: ['巅峰派对·个人', 'single'], 1031: ['巅峰派对·个人', 'single'], 1112: ['巅峰派对·个人', 'single'],
@@ -104,7 +105,11 @@ export class NetEaseStats extends plugin {
     const msg = String(e.msg || '').trim()
     try {
       if (msg === '#充值活动') {
-        return this.reply(`可查充值活动的游戏（发 #充值活动 游戏名 截图）：\n${rechargeListText()}`)
+        return replyCard(e, (m) => this.reply(m), {
+          title: '充值活动',
+          tag: '充值活动',
+          lines: ['可查充值活动的游戏（发 #充值活动 游戏名 截图）：', ...rechargeListText().split('\n')]
+        })
       }
       let game = null
       if (msg === '#蛋仔充值活动') game = findRechargeGame('u5')
@@ -113,7 +118,14 @@ export class NetEaseStats extends plugin {
         const m = msg.match(/^#充值活动\s*(.+)$/)
         if (m) game = findRechargeGame(m[1])
       }
-      if (!game) return this.reply('没找到这个游戏的充值活动，发 #充值活动 看可查列表。')
+      if (!game) {
+        return replyCard(e, (m) => this.reply(m), {
+          title: '充值活动',
+          tone: 'warn',
+          tag: '充值活动',
+          lines: ['没找到这个游戏的充值活动，发 #充值活动 看可查列表。']
+        })
+      }
       const buf = await shotRecharge(game.url)
       const file = path.join(PluginData, `recharge_${game.appKey}.jpg`)
       fs.mkdirSync(PluginData, { recursive: true })
@@ -121,7 +133,12 @@ export class NetEaseStats extends plugin {
       if (typeof segment !== 'undefined') return this.reply(segment.image(file))
       return this.reply(`[CQ:image,file=${file}]`)
     } catch (err) {
-      return this.reply(`获取充值活动页失败：${err.message}`)
+      return replyCard(e, (m) => this.reply(m), {
+        title: '充值活动',
+        tone: 'fail',
+        tag: '充值活动',
+        lines: [`获取充值活动页失败：${err.message}`]
+      })
     }
   }
 
@@ -133,7 +150,12 @@ export class NetEaseStats extends plugin {
       const binding = current(e)
       const raw = await api.call(name, binding)
       if (raw?.code !== 0 && raw?.code !== 200) {
-        return this.reply(`查询失败：接口返回 code=${raw?.code} ${raw?.message || raw?.errmsg || ''}`)
+        return replyCard(e, (m) => this.reply(m), {
+          title: '查询失败',
+          tone: 'fail',
+          tag: '蛋仔战绩',
+          lines: [`查询失败：接口返回 code=${raw?.code} ${raw?.message || raw?.errmsg || ''}`]
+        })
       }
       const d = raw?.data ?? raw
       // 优先渲染图片，失败回退文字
@@ -149,7 +171,12 @@ export class NetEaseStats extends plugin {
       }
       return this.reply(renderUtil.toText(title, view(d)))
     } catch (err) {
-      return this.reply(`查询失败：${err.message}`)
+      return replyCard(e, (m) => this.reply(m), {
+        title: '查询失败',
+        tone: 'fail',
+        tag: '蛋仔战绩',
+        lines: [`查询失败：${err.message}`]
+      })
     }
   }
 

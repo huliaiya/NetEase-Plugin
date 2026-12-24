@@ -6,8 +6,18 @@ import { PluginData } from '#components'
 import Config from '#components/Config.js'
 import { renderImage } from '../utils/offRender.js'
 import authStore from '../utils/authStore.js'
+import { replyCard } from '../utils/card.js'
 
 const SIGNIN_URL = 'https://god-exp.gameyw.netease.com/v1/exp/user/square/signIn'
+
+function signerMissingCard (e, reply, title) {
+  return replyCard(e, reply, {
+    title,
+    tone: 'warn',
+    tag: '网易签到',
+    lines: SIGNER_MISSING_TEXT.split('\n').map((text, i) => ({ text, tone: i ? 'muted' : 'warn' }))
+  })
+}
 
 const TARGETS = {
   dz: { name: '蛋仔派对', squareId: '60054a7dd5456877d226706e', appKey: 'u5' },
@@ -268,33 +278,56 @@ export class NetEaseCheckin extends plugin {
     ensureAutoCheckinTimer()
   }
 
-  async checkinOneText (e, target) {
+  async checkinOne (e, target) {
     try {
       const json = await appPost(SIGNIN_URL, { squareId: target.squareId }, { squareId: target.squareId })
-      let msg
+      const extras = []
+      let ok = true
+      let main
       if (json.code === 200) {
         const extra = signInParts(json.result || {})
-        msg = `${target.name} 签到成功${extra.length ? `（${extra.join('，')}）` : ''}`
+        main = `签到成功${extra.length ? `（${extra.join('，')}）` : ''}`
       } else if (json.code === 40951) {
-        msg = `${target.name} 今天已经签到过了。`
+        main = '今天已经签到过了。'
       } else {
-        msg = `${target.name} 签到失败：${json.errmsg || json.code || '未知错误'}`
+        ok = false
+        main = `签到失败：${json.errmsg || json.code || '未知错误'}`
       }
-      if (target.welfare) msg += `\n${welfareText(await skyWelfareCheckin())}`
-      msg += `\n${welfareClaimText(await welfareClaim(target, e.user_id))}`
-      return msg
+      if (target.welfare) {
+        const wf = await skyWelfareCheckin()
+        extras.push({ text: welfareText(wf), tone: wf.ok ? 'ok' : 'fail' })
+      }
+      const claim = await welfareClaim(target, e.user_id)
+      extras.push({ text: welfareClaimText(claim), tone: claim.ok ? 'ok' : 'fail' })
+      return { game: target.name, ok, main, extras }
     } catch (err) {
-      const hint = /签名/.test(err?.message || '') ? `\n${SIGNER_GROUP_HINT}` : ''
-      return `${target.name} 签到失败：${err.message}${hint}`
+      const extras = /签名/.test(err?.message || '') ? [{ text: SIGNER_GROUP_HINT, tone: 'muted' }] : []
+      return { game: target.name, ok: false, main: `签到失败：${err.message}`, extras }
     }
   }
 
   async checkinGames (e, targets) {
-    if (!signerBase()) return this.reply(SIGNER_MISSING_TEXT)
+    if (!signerBase()) return signerMissingCard(e, (msg) => this.reply(msg), '网易签到')
     const sess = await signerSession()
-    if (!sess || !sess.ok || !sess.hasUrsToken) return this.reply('签名服务里还没有大神账号会话。\n' + SIGNER_GROUP_HINT)
-    const blocks = []
-    for (const target of targets) blocks.push(await this.checkinOneText(e, target))
+    if (!sess || !sess.ok || !sess.hasUrsToken) {
+      return replyCard(e, (msg) => this.reply(msg), {
+        title: '网易签到',
+        tone: 'warn',
+        tag: '网易签到',
+        lines: [{ text: '签名服务里还没有大神账号会话。', tone: 'warn' }, { text: SIGNER_GROUP_HINT, tone: 'muted' }]
+      })
+    }
+    const groups = []
+    for (const target of targets) groups.push(await this.checkinOne(e, target))
+    if (e?.runtime?.render) {
+      try {
+        await e.runtime.render('NetEase-Plugin', 'checkin/result', { groups, imgType: 'png' })
+        return true
+      } catch (err) {
+        globalThis.logger?.warn?.(`[网易签到] 渲染失败，回退文字：${err?.message || err}`)
+      }
+    }
+    const blocks = groups.map(g => [`${g.game} ${g.main}`, ...g.extras.map(x => x.text)].join('\n'))
     return this.reply(blocks.join('\n\n'))
   }
 
@@ -303,7 +336,7 @@ export class NetEaseCheckin extends plugin {
 
   async signerStatus (e) {
     const base = signerBase()
-    if (!base) return this.reply(SIGNER_MISSING_TEXT)
+    if (!base) return signerMissingCard(e, (msg) => this.reply(msg), '大神签名服务')
     let s = null
     let err = ''
     try {

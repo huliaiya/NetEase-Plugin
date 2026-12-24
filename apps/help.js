@@ -1,5 +1,6 @@
 import Config from '#components/Config.js'
 import { fetchRandomBg } from '../utils/randomBg.js'
+import { replyCard } from '../utils/card.js'
 
 const HELP_GROUPS = [
   {
@@ -111,11 +112,23 @@ export class NetEaseHelp extends plugin {
     return this.reply(HELP_TEXT)
   }
 
-  setConfig (e) {
+  async setConfig (e) {
     const m = String(e.msg).match(/^#网易设置\s+(\S+)\s+(\S+)/)
     const field = FIELDS[(m?.[1] || '').toLowerCase()]
-    if (!field) return this.reply(`可设置：${Object.keys(FIELDS).join(' / ')}\n用法：#网易设置 <字段> <值>`)
+    if (!field) {
+      return replyCard(e, (msg) => this.reply(msg), {
+        title: '网易设置',
+        tone: 'warn',
+        tag: '网易设置',
+        lines: [`可设置：${Object.keys(FIELDS).join(' / ')}`, '用法：#网易设置 <字段> <值>']
+      })
+    }
     Config.modify('config', field, m[2])
-    return this.reply(`已保存 ${m[1]}。`)
+    return replyCard(e, (msg) => this.reply(msg), {
+      title: '设置已保存',
+      tone: 'ok',
+      tag: '网易设置',
+      lines: [`已保存 ${m[1]}。`]
+    })
   }
 }

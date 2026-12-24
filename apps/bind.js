@@ -1,4 +1,5 @@
 import authStore from '../utils/authStore.js'
+import { replyCard } from '../utils/card.js'
 
 export class NetEaseBind extends plugin {
   constructor () {
@@ -18,7 +19,11 @@ export class NetEaseBind extends plugin {
   }
 
   bindHelp () {
-    return this.reply('发 #绑定网易 <roleId> [昵称] 绑定游戏角色。\nroleId 从网易大神战绩页抓包获取，见 README。')
+    return replyCard(this.e, (msg) => this.reply(msg), {
+      title: '绑定网易',
+      tag: '绑定网易',
+      lines: ['发 #绑定网易 <roleId> [昵称] 绑定游戏角色。', 'roleId 从网易大神战绩页抓包获取，见 README。']
+    })
   }
 
   async bind (e) {
@@ -27,13 +32,25 @@ export class NetEaseBind extends plugin {
     const nickname = m?.[2] || ''
     if (!roleId) return this.bindHelp()
     const count = authStore.addBinding(e.user_id, { roleId, uid: '', nickname, avatar: '' })
-    return this.reply(`已绑定第 ${count} 个游戏角色（roleId: ${roleId}）。\n发 #我的网易 查看，#切换网易 <序号> 切换。`)
+    return replyCard(e, (msg) => this.reply(msg), {
+      title: '绑定成功',
+      tone: 'ok',
+      tag: '绑定网易',
+      lines: [`已绑定第 ${count} 个游戏角色（roleId: ${roleId}）。`, '发 #我的网易 查看，#切换网易 <序号> 切换。']
+    })
   }
 
   async list (e) {
     const qq = String(e.user_id)
     const list = authStore.listBindings(qq)
-    if (!list.length) return this.reply('你还没绑定游戏角色。发 #绑定网易 <roleId> 开始。')
+    if (!list.length) {
+      return replyCard(e, (msg) => this.reply(msg), {
+        title: '我的网易',
+        tone: 'warn',
+        tag: '我的网易',
+        lines: ['你还没绑定游戏角色。', '发 #绑定网易 <roleId> 开始。']
+      })
+    }
     const roles = list.map((b, i) => ({
       index: i + 1,
       name: b.nickname || b.roleId,
@@ -56,7 +73,14 @@ export class NetEaseBind extends plugin {
     const m = String(e.msg).match(/^#切换网易\s*(\d+)/)
     const idx = Number(m?.[1]) - 1
     const b = authStore.switchBinding(e.user_id, idx)
-    if (!b) return this.reply('序号无效，发 #我的网易 看列表。')
+    if (!b) {
+      return replyCard(e, (msg) => this.reply(msg), {
+        title: '切换失败',
+        tone: 'fail',
+        tag: '切换网易',
+        lines: ['序号无效，发 #我的网易 看列表。']
+      })
+    }
     const name = b.nickname || b.roleId
     if (e?.runtime?.render) {
       try {
@@ -69,10 +93,22 @@ export class NetEaseBind extends plugin {
     return this.reply(`已切换到 ${name}${b.game ? `（${b.game}）` : ''}`)
   }
 
-  remove (e) {
+  async remove (e) {
     const m = String(e.msg).match(/^#删除网易\s*(\d+)/)
     const idx = Number(m?.[1]) - 1
-    if (!authStore.removeBinding(e.user_id, idx)) return this.reply('序号无效，发 #我的网易 看列表。')
-    return this.reply('已删除该角色。')
+    if (!authStore.removeBinding(e.user_id, idx)) {
+      return replyCard(e, (msg) => this.reply(msg), {
+        title: '删除失败',
+        tone: 'fail',
+        tag: '删除网易',
+        lines: ['序号无效，发 #我的网易 看列表。']
+      })
+    }
+    return replyCard(e, (msg) => this.reply(msg), {
+      title: '已删除',
+      tone: 'ok',
+      tag: '删除网易',
+      lines: ['已删除该角色。']
+    })
   }
 }

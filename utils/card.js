@@ -6,11 +6,8 @@ export async function replyCard (e, reply, { title, lines = [], tip = '', tone =
   const rows = (Array.isArray(lines) ? lines : [lines])
     .filter(line => line != null && line !== '')
     .flatMap(line => typeof line === 'string' ? line.split('\n') : [line])
-    .filter(line => String(line.text ?? '') !== '')
-    .map(line => ({
-      text: String(line.text ?? ''),
-      tone: line.tone || ''
-    }))
+    .map(line => typeof line === 'string' ? { text: line, tone: '' } : { text: String(line.text ?? ''), tone: line.tone || '' })
+    .filter(row => row.text !== '')
   if (e?.runtime?.render) {
     try {
       await e.runtime.render('NetEase-Plugin', 'common/message', { title, lines: rows, tip, tone, imgType: 'png' })
